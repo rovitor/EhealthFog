@@ -4,6 +4,8 @@ from __future__ import annotations
 import os
 import struct
 import subprocess
+import threading
+from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -56,8 +58,15 @@ class SimBridge:
                 break
         if port is None:
             raise RuntimeError("could not start the JVM:\n" + "".join(lines))
+        # keep reading the JVM output: iFogSim prints a lot, and a full pipe would block the simulation
+        self.log = deque(lines, maxlen=200)
+        threading.Thread(target=self._drain, daemon=True).start()
         self._gw = JavaGateway(gateway_parameters=GatewayParameters(port=port, auto_convert=True))
         self._java = self._gw.entry_point
+
+    def _drain(self):
+        for line in self._proc.stdout:
+            self.log.append(line)
 
     def reset(self, args: dict) -> Message:
         line = " ".join(f"{k}={v}" for k, v in args.items())

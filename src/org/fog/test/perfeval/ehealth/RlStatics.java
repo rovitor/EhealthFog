@@ -37,6 +37,7 @@ final class RlStatics {
         set(FogUtils.class, "ENTITY_ID", 1);
         set(FogUtils.class, "ACTUAL_TUPLE_ID", 1);
         FogUtils.appIdToGeoCoverageMap.clear();
+        RlNetwork.CURRENT = null;
     }
 
     private static Field field(Class<?> c, String name) throws Exception {

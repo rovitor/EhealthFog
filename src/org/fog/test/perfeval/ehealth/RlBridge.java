@@ -51,7 +51,9 @@ public class RlBridge {
         sim = new Thread(() -> {
             try {
                 RlStatics.reset();
-                RlScenario.build(args.trim().isEmpty() ? new String[0] : args.trim().split("\\s+"), this);
+                String[] kv = args.trim().isEmpty() ? new String[0] : args.trim().split("\\s+");
+                if (args.contains("scenario=mobile")) RlMobileScenario.build(kv, this);
+                else RlScenario.build(kv, this);
                 org.cloudbus.cloudsim.core.CloudSim.startSimulation();
             } catch (Throwable t) {
                 StringWriter sw = new StringWriter();
