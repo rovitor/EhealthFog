@@ -1,0 +1,39 @@
+# EPyMARL environment config for the mobile e-health scenario (copied to $EPYMARL/src/config/envs/ by
+# python/train_epymarl.sh). Every key used on the command line must be declared here (sacred rule).
+env: "gymma"
+
+env_args:
+  key: "ehealth_marl.epymarl_gym:ehealth-mobile-v0"
+  time_limit: 400            # > joint steps per episode (simTime / epoch + drain step)
+  pretrained_wrapper: null
+  seed0: 1000                # first episode seed; consecutive episodes use seed0 + k
+  # simulator (see RlMobileScenario / RlNetwork)
+  patients: 50
+  fogs: 12
+  load: 1.0
+  anomaly: 0.05
+  devMips: 3000
+  edgeServerMips: 6000
+  fogMips: 10000
+  vehFrac: 0.5
+  mobScale: 1.0
+  stateBytes: 2000000
+  simTime: 10000
+  warmup: 1000
+  epoch: 50
+  deadline: 20
+  drainCap: 2000
+  n_targets: 3               # 0 own device, 1 service host, 2 Cloud (x 3 migration options)
+  # reward weights (see ehealth_marl/mobile_env.py)
+  rw_alpha: 1.0
+  rw_eta: 0.1
+  rw_beta: 0.5
+  rw_delta: 0.0
+
+test_greedy: True
+test_nepisode: 8
+test_interval: 20000
+log_interval: 4000
+runner_log_interval: 4000
+learner_log_interval: 4000
+t_max: 1000000

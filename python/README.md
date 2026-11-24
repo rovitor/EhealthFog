@@ -47,3 +47,22 @@ python3 python/tests/smoke_mobile.py 4000 1.2     # API test + constant baseline
 First run (24 Nov 2026, load 1.2, 4 s, seed 1, 50 patients): local 12.7 ms / 7.4% over 20 ms;
 host without migration 8.9 ms / 2.8%; host follow-me 11.5 ms / 1.6% (8 migrations, 16 MB);
 CA rule + follow-me 11.6 ms / 3.2%; Cloud 215 ms / 100%. About 9 joint steps per second per JVM.
+
+## Phase C: training with EPyMARL (MAPPO, QMIX)
+
+```bash
+git clone https://github.com/uoe-agents/epymarl ~/epymarl      # tested with commit cbc38c0
+pip install torch sacred pyyaml tensorboard-logger scipy
+# EPyMARL imports smaclite unconditionally: if it is not installed, wrap the import
+# "from .smaclite_wrapper import SMACliteWrapper" in ~/epymarl/src/envs/__init__.py with try/except.
+EPYMARL=~/epymarl NJOBS=7 bash python/train_epymarl.sh mappo env_args.mobScale=5 t_max=500000
+EPYMARL=~/epymarl bash python/train_epymarl.sh qmix env_args.mobScale=5 t_max=500000
+```
+
+`ehealth_marl/epymarl_gym.py` adapts the env to EPyMARL's `gymma` (each episode uses the next seed; the
+episode summary is logged as `critical_mean_ms`, `deadline_miss_rate`, `migrations`, ...).
+`epymarl/ehealth_mobile.yaml` declares every environment argument (sacred only accepts declared keys).
+
+Measured (24 Nov 2026, 4-core Linux container, 50 patients, 10-s episodes, mobScale 5, MAPPO with 4 JVMs):
+3,200 joint steps plus 8 test episodes in 222 s, i.e. about 22 joint steps/s in total (about 2.3 handovers per
+patient per episode). 1 M joint steps would take about 12-13 h here.

@@ -10,7 +10,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+import logging
+
 from py4j.java_gateway import GatewayParameters, JavaGateway
+
+logging.getLogger("py4j").setLevel(logging.WARNING)   # EPyMARL sets the root logger to DEBUG
 
 REPO = Path(__file__).resolve().parents[2]
 
