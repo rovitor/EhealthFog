@@ -36,6 +36,11 @@ class EhealthGym(gym.Env):
         self.observation_space = Tuple(tuple(self._env.observation_space(a) for a in self.agents))
         self._next_seed = int(seed0)
 
+    def seed(self, seed=None):
+        """Called once by EPyMARL's GymmaWrapper: the first episode then uses this seed, the next ones seed+1, ..."""
+        if seed is not None:
+            self._next_seed = int(seed)
+
     def reset(self, seed=None, options=None):
         if seed is not None:
             self._next_seed = int(seed)
