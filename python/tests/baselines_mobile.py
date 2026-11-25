@@ -1,0 +1,49 @@
+"""Fixed-policy baselines on the mobile scenario, several seeds in parallel (one JVM per worker).
+
+Usage: python3 tests/baselines_mobile.py --seeds 2001 2002 2003 2004 --mobScale 5 --load 1.0 [--jobs 4] [--out f.csv]
+"""
+import argparse, sys
+from multiprocessing import Pool
+from pathlib import Path
+import pandas as pd
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ehealth_marl import EhealthMobileEnv  # noqa: E402
+
+# action = target + 4 * migration (n_targets = 4): target 0 device, 1 host, 2 Cloud, 3 CA rule
+POL = {"local": lambda o: 0, "host_nomig": lambda o: 1, "cloud": lambda o: 2,
+       "host_followme": lambda o: 1 + 4 * (1 if o[7] < 0.5 else 0),
+       "ca_followme": lambda o: 3 + 4 * (1 if o[7] < 0.5 else 0),
+       "ca_nomig": lambda o: 3}
+
+
+def run(job):
+    seed, sim = job
+    env = EhealthMobileEnv(sim=sim, n_targets=4)
+    rows = []
+    for name, pol in POL.items():
+        obs, _ = env.reset(seed=seed); done = False; ret = 0.0
+        while not done:
+            obs, r, term, _, info = env.step({a: pol(obs[a]) for a in env.possible_agents})
+            ret += r["patient_0"]; done = all(term.values())
+        rows.append({"policy": name, "seed": seed, "return": ret, **info["patient_0"]["episode"]})
+    env.close()
+    return rows
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--seeds", type=int, nargs="+", default=[2001, 2002, 2003, 2004])
+    p.add_argument("--mobScale", type=float, default=5.0)
+    p.add_argument("--load", type=float, default=1.0)
+    p.add_argument("--simTime", type=int, default=10000)
+    p.add_argument("--jobs", type=int, default=4)
+    p.add_argument("--out", default="")
+    o = p.parse_args()
+    sim = dict(mobScale=o.mobScale, load=o.load, simTime=o.simTime)
+    with Pool(o.jobs) as pool:
+        rows = [r for rs in pool.map(run, [(s, sim) for s in o.seeds]) for r in rs]
+    df = pd.DataFrame(rows)
+    if o.out:
+        df.to_csv(o.out, index=False)
+    cols = ["return", "critical_mean_ms", "deadline_miss_rate", "normal_mean_ms", "migrations", "migration_MB", "backhaul_MB", "handovers"]
+    print(df.groupby("policy")[cols].mean().sort_values("return", ascending=False).round(3).to_string())
