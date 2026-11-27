@@ -18,6 +18,9 @@ env_args:
   vehFrac: 0.5
   mobScale: 1.0
   stateBytes: 2000000
+  contention: 0              # 1: FIFO queues on the wired links (RlNetwork)
+  bgUtil: 0.0                # background utilisation of the wired links (with contention)
+  bgBurst: 15000             # background burst size (bytes)
   simTime: 10000
   warmup: 1000
   epoch: 50

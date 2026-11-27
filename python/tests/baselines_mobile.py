@@ -1,6 +1,6 @@
 """Fixed-policy baselines on the mobile scenario, several seeds in parallel (one JVM per worker).
 
-Usage: python3 tests/baselines_mobile.py --seeds 2001 2002 2003 2004 --mobScale 5 --load 1.0 [--jobs 4] [--out f.csv]
+Usage: python3 tests/baselines_mobile.py --seeds 2001 2002 2003 2004 --mobScale 5 --load 1.0 [--contention 1] [--jobs 4] [--out f.csv]
 """
 import argparse, sys
 from multiprocessing import Pool
@@ -37,9 +37,12 @@ if __name__ == "__main__":
     p.add_argument("--load", type=float, default=1.0)
     p.add_argument("--simTime", type=int, default=10000)
     p.add_argument("--jobs", type=int, default=4)
+    p.add_argument("--contention", type=int, default=0, help="1: FIFO queues on the wired links")
+    p.add_argument("--set", nargs="*", default=[], help="extra simulator args key=value")
     p.add_argument("--out", default="")
     o = p.parse_args()
-    sim = dict(mobScale=o.mobScale, load=o.load, simTime=o.simTime)
+    sim = dict(mobScale=o.mobScale, load=o.load, simTime=o.simTime, contention=o.contention)
+    sim.update(kv.split("=", 1) for kv in o.set)
     with Pool(o.jobs) as pool:
         rows = [r for rs in pool.map(run, [(s, sim) for s in o.seeds]) for r in rs]
     df = pd.DataFrame(rows)

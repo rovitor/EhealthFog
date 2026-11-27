@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+import org.cloudbus.cloudsim.core.CloudSim;
+
 /**
  * Network, mobility and service-host model of the mobile scenario (phase B).
  *
@@ -20,8 +22,18 @@ import java.util.Random;
  * a critical window to the service means sending it to host[p]. Migrating moves the state to another server:
  * it costs stateBytes over the path and, until it completes, windows sent to the service wait for it.
  *
- * Delays are computed hop by hop as latency + bytes / bandwidth (no link contention), along
- * patient -wireless- Edge -backhaul- Fog -metro- Fog -backhaul- Edge, and Fog -WAN- Cloud.
+ * Delays are computed hop by hop along patient -wireless- Edge -backhaul- Fog -metro- Fog -backhaul- Edge, and
+ * Fog -WAN- Cloud. Without contention (contention = false) each hop costs latency + bytes / bandwidth. With
+ * contention, every directed wired link (Edge-Fog, Fog-Fog, Fog-Cloud) is a FIFO store-and-forward queue: a message
+ * starts its transmission on a link when the link is free (busyUntil), occupies it for bytes / bandwidth and then
+ * propagates for the link latency. Offloaded windows, results and service migrations share these queues, so a
+ * 2 MB migration or many windows sent to the Cloud delay the traffic behind them. The wireless hop stays private
+ * to each patient (as the patient uplink of iFogSim).
+ *
+ * Background traffic (bgUtil > 0, only with contention): every wired link also carries other traffic of the city,
+ * Poisson bursts of bgBurst bytes that occupy a fraction bgUtil of its capacity. Bursts are generated lazily,
+ * up to the time a message reaches the link, with one random stream per link (so they do not depend on the
+ * order in which the links are used or probed, nor change the mobility).
  */
 final class RlNetwork {
 
@@ -36,6 +48,16 @@ final class RlNetwork {
     double fcLat = 100.0, fcBw = 10000;     // Fog <-> Cloud (as in the Sensors paper)
     double stateBytes = 2e6;                // state of one analysis service instance
     double hysteresis = 10.0;               // m
+    boolean contention = false;             // FIFO queues on the wired links
+    /** directed wired link (from << 32 | to) -> time (ms) at which it finishes its last transmission */
+    final Map<Long, Double> busyUntil = new HashMap<>();
+    double bgUtil = 0.0, bgBurst = 15000;   // background utilisation of the wired links, burst size (bytes)
+    private final long seed;
+    /** directed wired link -> time (ms) of its next background burst, and its random stream */
+    private final Map<Long, Double> nextBg = new HashMap<>();
+    private final Map<Long, Random> bgRng = new HashMap<>();
+    /** total time (ms) messages waited in link queues, for reporting */
+    double queueWaitMs = 0.0;
 
     // servers: entity id -> tier, fog parent (for an Edge) or itself (for a Fog), position
     final Map<Integer, Integer> tier = new HashMap<>();
@@ -65,6 +87,22 @@ final class RlNetwork {
         attached = new int[n]; host = new int[n]; device = new int[n]; migratingUntil = new double[n];
         epochMigrations = new int[n]; epochHandovers = new int[n];
         rng = new Random(seed * 7919L + 17L);
+        this.seed = seed;
+    }
+
+    /** Adds the background bursts that reach link key before time t to its queue. */
+    private void background(long key, double bw, double t) {
+        if (bgUtil <= 0) return;
+        double rate = bgUtil * bw / bgBurst;   // bursts per ms
+        Random r = bgRng.computeIfAbsent(key, k -> new Random(seed * 1000003L ^ k * 0x9E3779B97F4A7C15L));
+        double next = nextBg.computeIfAbsent(key, k -> -Math.log(1 - r.nextDouble()) / rate);
+        double busy = busyUntil.getOrDefault(key, 0.0);
+        while (next <= t) {
+            busy = Math.max(busy, next) + bgBurst / bw;
+            next += -Math.log(1 - r.nextDouble()) / rate;
+        }
+        busyUntil.put(key, busy);
+        nextBg.put(key, next);
     }
 
     /** EUA rows: {id, x (m), y (m), level, parent} in a local metric frame centred on the data centre. */
@@ -155,24 +193,56 @@ final class RlNetwork {
         return lat + bytes / bw;
     }
 
-    /** One-way delay between two servers for a message of the given size (adds backhaul bytes if count). */
-    double path(int a, int b, double bytes, boolean count) {
-        if (a == b) return 0.0;
+    /** Directed wired hops (from, to, latency, bandwidth) of the route between two servers. */
+    private List<double[]> hops(int a, int b) {
+        List<double[]> h = new ArrayList<>(3);
+        if (a == b) return h;
         int ta = tier.get(a), tb = tier.get(b);
-        double d = 0.0; int hops = 0;
         if (ta == CLOUD || tb == CLOUD) {
-            int other = ta == CLOUD ? b : a;
-            if (tier.get(other) == CLOUD) return 0.0;
-            if (tier.get(other) == EDGE) { d += hop(efLat, efBw, bytes); hops++; }
-            d += hop(fcLat, fcBw, bytes); hops++;
+            if (ta == CLOUD && tb == CLOUD) return h;
+            if (ta == EDGE) h.add(new double[]{a, fogOf.get(a), efLat, efBw});
+            if (ta == CLOUD) {
+                int fb = fogOf.get(b);
+                h.add(new double[]{a, fb, fcLat, fcBw});
+                if (tb == EDGE) h.add(new double[]{fb, b, efLat, efBw});
+            } else {
+                h.add(new double[]{fogOf.get(a), b, fcLat, fcBw});
+            }
         } else {
             int fa = fogOf.get(a), fb = fogOf.get(b);
-            if (ta == EDGE) { d += hop(efLat, efBw, bytes); hops++; }
-            if (fa != fb) { d += hop(ffLat, ffBw, bytes); hops++; }
-            if (tb == EDGE) { d += hop(efLat, efBw, bytes); hops++; }
+            if (ta == EDGE) h.add(new double[]{a, fa, efLat, efBw});
+            if (fa != fb) h.add(new double[]{fa, fb, ffLat, ffBw});
+            if (tb == EDGE) h.add(new double[]{fb, b, efLat, efBw});
         }
-        if (count) backhaulBytes += (long) (bytes * hops);
-        return d;
+        return h;
+    }
+
+    /**
+     * One-way delay between two servers for a message of the given size sent at time now. If count, the bytes
+     * are added to the backhaul; if reserve (and contention is on), the message takes its place in the link
+     * queues; otherwise the delay is only a probe (it includes the current queueing but changes nothing).
+     */
+    double path(int a, int b, double bytes, double now, boolean count, boolean reserve) {
+        List<double[]> h = hops(a, b);
+        double t = now;
+        for (double[] l : h) {
+            double tx = bytes / l[3];
+            if (contention) {
+                long key = ((long) (int) l[0] << 32) | ((int) l[1] & 0xffffffffL);
+                background(key, l[3], t);
+                double start = Math.max(t, busyUntil.getOrDefault(key, 0.0));
+                if (reserve) { busyUntil.put(key, start + tx); queueWaitMs += start - t; }
+                t = start;
+            }
+            t += tx + l[2];
+        }
+        if (count) backhaulBytes += (long) (bytes * h.size());
+        return t - now;
+    }
+
+    /** Delay of a message sent now; an actual send (count) also takes its place in the link queues. */
+    double path(int a, int b, double bytes, boolean count) {
+        return path(a, b, bytes, CloudSim.clock(), count, count);
     }
 
     double wireless(double bytes) {
@@ -187,7 +257,7 @@ final class RlNetwork {
     /** Starts the migration of the service of patient p to server dest at time now (ignored if not possible). */
     boolean migrate(int p, int dest, double now) {
         if (dest == host[p] || now < migratingUntil[p]) return false;
-        double t = path(host[p], dest, stateBytes, false);
+        double t = path(host[p], dest, stateBytes, now, false, true);
         migrationBytes += (long) stateBytes;
         migratingUntil[p] = now + t;
         host[p] = dest;
