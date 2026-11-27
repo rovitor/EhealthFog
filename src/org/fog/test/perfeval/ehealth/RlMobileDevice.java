@@ -45,15 +45,15 @@ public class RlMobileDevice extends CriticalityAwareFogDevice {
             int t = TARGET[p];
             if (t == RULE) {
                 // CriticalityAware rule of the Sensors paper, with the service host in the role of the Fog node
-                double uh = ((CriticalityAwareFogDevice) CloudSim.getEntity(net.host[p])).windowUtilization(now);
+                double uh = ((CriticalityAwareFogDevice) CloudSim.getEntity(net.serviceHost(p, now))).windowUtilization(now);
                 t = (u >= THRESHOLD && uh < FOG_THRESHOLD) ? HOST : LOCAL;
             }
             epochCritical++;
             if (t == HOST || t == CLOUD_T) {
-                int dest = t == HOST ? net.host[p] : net.cloudId;
+                int dest = t == HOST ? net.serviceHost(p, now) : net.cloudId;
                 double size = tuple.getCloudletFileSize();
                 double delay = net.up(p, dest, size, true);
-                if (t == HOST) delay = Math.max(now + delay, net.migratingUntil[p]) - now;   // wait for a migration
+                if (t == HOST && dest == net.host[p]) delay = Math.max(now + delay, net.migratingUntil[p]) - now;   // wait for a migration
                 NetworkBytes.total += (long) size;
                 NetworkBytes.edgeToFog += (long) size;
                 epochOffloaded++;

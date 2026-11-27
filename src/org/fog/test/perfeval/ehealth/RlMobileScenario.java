@@ -43,7 +43,8 @@ import org.fog.test.perfeval.ehealth.CriticalityAwareFogDevice.Role;
  * fogThreshold, window, simTime, warmup, epoch, deadline, drainCap): eua (CSV path), fogs (number of proxies
  * used, 1-12), devMips, edgeServerMips, fogMips, vehFrac, mobScale, stateBytes, wLat, wBw, efLat, efBw, ffLat,
  * ffBw, fcLat, fcBw, hysteresis, contention (0/1: FIFO queues on the wired links, see RlNetwork),
- * bgUtil and bgBurst (background traffic on the wired links, with contention).
+ * bgUtil and bgBurst (background traffic on the wired links, with contention), migPriority (0/1: windows before
+ * migrations), liveMigration (0/1: pre-copy) and stopCopyFrac, see RlNetwork.
  */
 public final class RlMobileScenario {
 
@@ -85,6 +86,9 @@ public final class RlMobileScenario {
         net.stateBytes = d(a, "stateBytes", net.stateBytes);
         net.contention = Integer.parseInt(a.getOrDefault("contention", "0")) != 0;
         net.bgUtil = d(a, "bgUtil", net.bgUtil); net.bgBurst = d(a, "bgBurst", net.bgBurst);
+        net.migPriority = Integer.parseInt(a.getOrDefault("migPriority", "0")) != 0;
+        net.liveMigration = Integer.parseInt(a.getOrDefault("liveMigration", "0")) != 0;
+        net.stopCopyFrac = d(a, "stopCopyFrac", net.stopCopyFrac);
         net.hysteresis = d(a, "hysteresis", net.hysteresis);
         net.mobScale = d(a, "mobScale", 1.0);
         RlNetwork.CURRENT = net;

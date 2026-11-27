@@ -97,5 +97,12 @@ public class RlBridge {
         g.start();
         System.out.println("RLBRIDGE_READY " + g.getListeningPort());
         System.out.flush();
+        // exit when the Python parent dies (its end of stdin closes), so killed runs leave no JVM behind
+        Thread w = new Thread(() -> {
+            try { while (System.in.read() >= 0) { } } catch (Exception ignored) { }
+            Runtime.getRuntime().halt(0);
+        });
+        w.setDaemon(true);
+        w.start();
     }
 }

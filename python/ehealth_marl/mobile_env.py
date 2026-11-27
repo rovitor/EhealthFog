@@ -7,6 +7,8 @@ Action of each agent, every epoch: Discrete(n_targets * 3) = target x migration
 Shared reward:
     r = -( sum_i [L_i^crit / D + alpha * miss_i + eta * L_i^norm / D_norm + beta * mig_i] ) / N
         - delta * backhaul_bytes / B
+    With lcap > 0 the latency term of each agent is capped at lcap per critical window (L_i^crit / D <= lcap * n_i),
+    so that a few windows stuck in congested queues do not swamp the signal (the miss term still counts them).
 """
 from __future__ import annotations
 
@@ -22,7 +24,8 @@ DEFAULT_SIM = dict(scenario="mobile", patients=50, fogs=12, load=1.0, anomaly=0.
                    edgeServerMips=6000, fogMips=10000, vehFrac=0.5, mobScale=1.0, stateBytes=2e6,
                    simTime=10000, warmup=1000, epoch=50, deadline=20, drainCap=2000,
                    eua=str(REPO / "dataset" / "edgeResources-melbCBD.csv"))
-DEFAULT_REWARD = dict(alpha=1.0, eta=0.1, norm_deadline=20.0, beta=0.5, delta=0.0, bytes_scale=1e6)
+DEFAULT_REWARD = dict(alpha=1.0, eta=0.1, norm_deadline=20.0, beta=0.5, delta=0.0, bytes_scale=1e6,
+                      lcap=0.0)
 N_MIG = 3
 
 
@@ -102,7 +105,10 @@ class EhealthMobileEnv(ParallelEnv):
         a, rw = m.agg, self.rw
         n = a.shape[0]
         D = float(self.sim_args["deadline"])
-        per = a[:, 1] / D + rw["alpha"] * a[:, 2] + rw["eta"] * a[:, 4] / rw["norm_deadline"] + rw["beta"] * a[:, 5]
+        lat = a[:, 1] / D
+        if rw["lcap"] > 0:
+            lat = np.minimum(lat, rw["lcap"] * a[:, 0])
+        per = lat + rw["alpha"] * a[:, 2] + rw["eta"] * a[:, 4] / rw["norm_deadline"] + rw["beta"] * a[:, 5]
         r = -per.sum() / n - rw["delta"] * m.glob[3] / rw["bytes_scale"]
         comp = np.array([a[:, 0].sum(), a[:, 1].sum(), a[:, 2].sum(), a[:, 3].sum(), a[:, 4].sum(),
                          a[:, 5].sum(), m.glob[3], m.glob[4], m.glob[5]])

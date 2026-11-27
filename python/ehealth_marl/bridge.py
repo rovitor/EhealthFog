@@ -52,7 +52,8 @@ class SimBridge:
     def __init__(self, classpath: str | None = None, xmx: str = "1500m", java: str = "java"):
         cmd = [java, f"-Xmx{xmx}", "-cp", classpath or default_classpath(),
                "org.fog.test.perfeval.ehealth.RlBridge", "0"]
-        self._proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        self._proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                      stderr=subprocess.STDOUT, text=True)   # stdin: JVM exits when we die
         port = None
         lines = []
         for line in self._proc.stdout:

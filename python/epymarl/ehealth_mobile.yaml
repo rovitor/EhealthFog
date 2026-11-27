@@ -21,6 +21,9 @@ env_args:
   contention: 0              # 1: FIFO queues on the wired links (RlNetwork)
   bgUtil: 0.0                # background utilisation of the wired links (with contention)
   bgBurst: 15000             # background burst size (bytes)
+  migPriority: 0             # 1: critical traffic before migrations (low-priority migration queues)
+  liveMigration: 0           # 1: pre-copy live migration (service keeps running on the old host)
+  stopCopyFrac: 0.05         # fraction of the state sent in the stop-and-copy phase
   simTime: 10000
   warmup: 1000
   epoch: 50
@@ -32,6 +35,7 @@ env_args:
   rw_eta: 0.1
   rw_beta: 0.5
   rw_delta: 0.0
+  rw_lcap: 0.0               # >0: cap of L/D per critical window in the reward
 
 test_greedy: True
 test_nepisode: 8

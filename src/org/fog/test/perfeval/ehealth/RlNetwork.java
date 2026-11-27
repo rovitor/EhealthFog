@@ -32,8 +32,19 @@ import org.cloudbus.cloudsim.core.CloudSim;
  *
  * Background traffic (bgUtil > 0, only with contention): every wired link also carries other traffic of the city,
  * Poisson bursts of bgBurst bytes that occupy a fraction bgUtil of its capacity. Bursts are generated lazily,
- * up to the time a message reaches the link, with one random stream per link (so they do not depend on the
+ * up to the current simulation time when a message is sent (bursts that would arrive while it travels the earlier
+ * hops of its route are added later), with one random stream per link (so they do not depend on the
  * order in which the links are used or probed, nor change the mobility).
+ *
+ * Migration priority (migPriority, with contention): critical traffic has strict priority over service migration
+ * (as with DiffServ classes). Migrations then use a separate low-priority FIFO queue on each link, served at the
+ * capacity left by the background traffic, bw * (1 - bgUtil); they still queue behind each other, but no longer
+ * delay offloaded windows and results.
+ *
+ * Live migration (liveMigration): pre-copy migration as in live VM/container migration. The state is copied while
+ * the service keeps running on the old host (windows sent to the service go there), then a stop-and-copy of a
+ * fraction stopCopyFrac of the state (dirty pages) is sent with critical priority; only during that downtime do
+ * windows sent to the service wait. Without it, the whole transfer is downtime (phase B model).
  */
 final class RlNetwork {
 
@@ -51,6 +62,10 @@ final class RlNetwork {
     boolean contention = false;             // FIFO queues on the wired links
     /** directed wired link (from << 32 | to) -> time (ms) at which it finishes its last transmission */
     final Map<Long, Double> busyUntil = new HashMap<>();
+    boolean liveMigration = false;
+    double stopCopyFrac = 0.05;
+    boolean migPriority = false;            // windows before migrations (separate low-priority queues)
+    final Map<Long, Double> busyMig = new HashMap<>();
     double bgUtil = 0.0, bgBurst = 15000;   // background utilisation of the wired links, burst size (bytes)
     private final long seed;
     /** directed wired link -> time (ms) of its next background burst, and its random stream */
@@ -71,7 +86,8 @@ final class RlNetwork {
     final int n;
     final double[] px, py, wx, wy, speed;
     final int[] attached, host, device;
-    final double[] migratingUntil;
+    final double[] migratingUntil, precopyEnd;
+    final int[] prevHost;
     final int[] epochMigrations, epochHandovers;
     double minX, maxX, minY, maxY, mobScale = 1.0;
     private final Random rng;
@@ -85,6 +101,7 @@ final class RlNetwork {
         n = patients;
         px = new double[n]; py = new double[n]; wx = new double[n]; wy = new double[n]; speed = new double[n];
         attached = new int[n]; host = new int[n]; device = new int[n]; migratingUntil = new double[n];
+        precopyEnd = new double[n]; prevHost = new int[n];
         epochMigrations = new int[n]; epochHandovers = new int[n];
         rng = new Random(seed * 7919L + 17L);
         this.seed = seed;
@@ -223,13 +240,23 @@ final class RlNetwork {
      * queues; otherwise the delay is only a probe (it includes the current queueing but changes nothing).
      */
     double path(int a, int b, double bytes, double now, boolean count, boolean reserve) {
+        return path(a, b, bytes, now, count, reserve, false);
+    }
+
+    private double path(int a, int b, double bytes, double now, boolean count, boolean reserve, boolean migration) {
         List<double[]> h = hops(a, b);
         double t = now;
         for (double[] l : h) {
             double tx = bytes / l[3];
-            if (contention) {
+            if (contention && migration && migPriority) {
                 long key = ((long) (int) l[0] << 32) | ((int) l[1] & 0xffffffffL);
-                background(key, l[3], t);
+                tx = bytes / (l[3] * Math.max(1.0 - bgUtil, 0.05));
+                double start = Math.max(t, busyMig.getOrDefault(key, 0.0));
+                if (reserve) busyMig.put(key, start + tx);
+                t = start;
+            } else if (contention) {
+                long key = ((long) (int) l[0] << 32) | ((int) l[1] & 0xffffffffL);
+                background(key, l[3], Math.min(t, CloudSim.clock()));   // never generate bursts ahead of the clock
                 double start = Math.max(t, busyUntil.getOrDefault(key, 0.0));
                 if (reserve) { busyUntil.put(key, start + tx); queueWaitMs += start - t; }
                 t = start;
@@ -254,10 +281,29 @@ final class RlNetwork {
         return wireless(bytes) + path(attached[p], s, bytes, count);
     }
 
+    /** Server that runs the service of patient p at time now (the old host during a live pre-copy). */
+    int serviceHost(int p, double now) {
+        return liveMigration && now < precopyEnd[p] ? prevHost[p] : host[p];
+    }
+
     /** Starts the migration of the service of patient p to server dest at time now (ignored if not possible). */
     boolean migrate(int p, int dest, double now) {
         if (dest == host[p] || now < migratingUntil[p]) return false;
-        double t = path(host[p], dest, stateBytes, now, false, true);
+        if (liveMigration) {
+            double pre = path(host[p], dest, stateBytes, now, false, true, true);
+            // the stop-and-copy happens in the future: it is only probed, because a reservation at now + pre would
+            // block the queues of the links (single busyUntil per link) for the whole pre-copy
+            double stop = path(host[p], dest, stateBytes * stopCopyFrac, now + pre, false, false, false);
+            migrationBytes += (long) (stateBytes * (1 + stopCopyFrac));
+            prevHost[p] = host[p];
+            precopyEnd[p] = now + pre;
+            migratingUntil[p] = now + pre + stop;
+            host[p] = dest;
+            epochMigrations[p]++;
+            migrations++;
+            return true;
+        }
+        double t = path(host[p], dest, stateBytes, now, false, true, true);
         migrationBytes += (long) stateBytes;
         migratingUntil[p] = now + t;
         host[p] = dest;
