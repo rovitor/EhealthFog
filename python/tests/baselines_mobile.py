@@ -14,6 +14,10 @@ POL = {"local": lambda o: 0, "host_nomig": lambda o: 1, "cloud": lambda o: 2,
        "host_followme": lambda o: 1 + 4 * (1 if o[7] < 0.5 else 0),
        "ca_followme": lambda o: 3 + 4 * (1 if o[7] < 0.5 else 0),
        "ca_nomig": lambda o: 3,
+       # Fog follow-me: the service always lives on the Fog node of the current Edge server (migration 2 is ignored
+       # while the host is already there or a migration is running); windows go to the host
+       "host_fogfollowme": lambda o: 1 + 4 * 2,
+       "ca_fogfollowme": lambda o: 3 + 4 * 2,
        # greedy: offload a window to the host when the own analysis queue is not empty and the host is the current
        # Edge server (follow-me migration, one at a time); otherwise process it on the device
        "greedy_followme": lambda o: (1 if (o[1] * 5 >= 1 and o[7] > 0.5) else 0)
