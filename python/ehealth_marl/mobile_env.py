@@ -36,7 +36,7 @@ def encode(action: int, n_targets: int) -> int:
 
 class EhealthMobileEnv(ParallelEnv):
     metadata = {"name": "ehealth_mobile_v0", "render_modes": []}
-    OBS_DIM = 16
+    OBS_DIM = 20
 
     def __init__(self, sim: dict | None = None, reward: dict | None = None, n_targets: int = 3,
                  bridge: SimBridge | None = None, **bridge_kwargs):

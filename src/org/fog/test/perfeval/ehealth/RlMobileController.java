@@ -24,7 +24,7 @@ public class RlMobileController extends Controller {
 
     private enum Tag implements org.cloudbus.cloudsim.core.CloudSimTags { EPOCH, DRAIN_CHECK }
 
-    public static final int OBS_DIM = 16;
+    public static final int OBS_DIM = 20;
     /** per agent: critical delivered, sum latency, misses, normal completed, sum latency, migrations */
     public static final int AGG_DIM = 6;
     /** time, mean Edge-server utilisation, mean Fog utilisation, backhaul bytes, migration bytes,
@@ -156,6 +156,11 @@ public class RlMobileController extends Controller {
             bb.putFloat(a[0] > 0 ? a[1] / a[0] / (float) deadlineMs : 0f);                   // 13 mean latency / D
             bb.putFloat(net.epochHandovers[p] > 0 ? 1f : 0f);                                // 14 handover in epoch
             bb.putFloat((float) (now / Metrics.GEN_END_MS));                                 // 15 time
+            // probes of the current one-way delay of a window (queues included, nothing reserved)
+            bb.putFloat((float) (net.up(p, net.cloudId, 20000, false) / (10 * deadlineMs))); // 16 delay to Cloud / 10D
+            bb.putFloat((float) (net.up(p, e, 20000, false) / deadlineMs));                  // 17 delay to current Edge / D
+            bb.putFloat((float) (net.up(p, f, 20000, false) / deadlineMs));                  // 18 delay to its Fog / D
+            bb.putFloat(backlog(dev(e).backlog(), CriticalityAwareFogDevice.ANALYSIS) / 20f); // 19 current Edge queue
             d.epochCritical = 0; d.epochOffloaded = 0; net.epochHandovers[p] = 0;
         }
         for (int p = 0; p < n; p++) for (int k = 0; k < AGG_DIM; k++) bb.putFloat(agg[p][k]);
