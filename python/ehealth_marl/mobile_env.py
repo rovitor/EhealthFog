@@ -9,6 +9,8 @@ Shared reward:
         - delta * backhaul_bytes / B
     With lcap > 0 the latency term of each agent is capped at lcap per critical window (L_i^crit / D <= lcap * n_i),
     so that a few windows stuck in congested queues do not swamp the signal (the miss term still counts them).
+    With mix > 0 each agent gets r_i = (1 - mix) * r + mix * (-per_i - delta * backhaul / B), its own share of
+    the cost (for training with individual rewards, EPyMARL common_reward=False); mix = 0 is the shared reward.
 """
 from __future__ import annotations
 
@@ -25,7 +27,7 @@ DEFAULT_SIM = dict(scenario="mobile", patients=50, fogs=12, load=1.0, anomaly=0.
                    simTime=10000, warmup=1000, epoch=50, deadline=20, drainCap=2000,
                    eua=str(REPO / "dataset" / "edgeResources-melbCBD.csv"))
 DEFAULT_REWARD = dict(alpha=1.0, eta=0.1, norm_deadline=20.0, beta=0.5, delta=0.0, bytes_scale=1e6,
-                      lcap=0.0)
+                      lcap=0.0, mix=0.0)
 N_MIG = 3
 
 
@@ -84,7 +86,10 @@ class EhealthMobileEnv(ParallelEnv):
         info = {"components": comp, "time_ms": float(m.glob[0])}
         if m.done:
             info["episode"] = self.episode_summary()
-        rewards = {a: r for a in self.agents}
+        if self._indiv is not None:
+            rewards = {a: float(self._indiv[i]) for i, a in enumerate(self.agents)}
+        else:
+            rewards = {a: r for a in self.agents}
         terms = {a: m.done for a in self.agents}
         truncs = {a: False for a in self.agents}
         infos = {a: info for a in self.agents}
@@ -109,7 +114,9 @@ class EhealthMobileEnv(ParallelEnv):
         if rw["lcap"] > 0:
             lat = np.minimum(lat, rw["lcap"] * a[:, 0])
         per = lat + rw["alpha"] * a[:, 2] + rw["eta"] * a[:, 4] / rw["norm_deadline"] + rw["beta"] * a[:, 5]
-        r = -per.sum() / n - rw["delta"] * m.glob[3] / rw["bytes_scale"]
+        bh = rw["delta"] * m.glob[3] / rw["bytes_scale"]
+        r = -per.sum() / n - bh
+        self._indiv = (1 - rw["mix"]) * r + rw["mix"] * (-per - bh) if rw["mix"] > 0 else None
         comp = np.array([a[:, 0].sum(), a[:, 1].sum(), a[:, 2].sum(), a[:, 3].sum(), a[:, 4].sum(),
                          a[:, 5].sum(), m.glob[3], m.glob[4], m.glob[5]])
         return float(r), comp

@@ -36,6 +36,7 @@ env_args:
   rw_beta: 0.5
   rw_delta: 0.0
   rw_lcap: 0.0               # >0: cap of L/D per critical window in the reward
+  rw_mix: 0.0                # >0: individual rewards (with common_reward=False), see mobile_env.py
 
 test_greedy: True
 test_nepisode: 8
