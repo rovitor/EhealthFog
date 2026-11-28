@@ -13,7 +13,11 @@ from ehealth_marl import EhealthMobileEnv  # noqa: E402
 POL = {"local": lambda o: 0, "host_nomig": lambda o: 1, "cloud": lambda o: 2,
        "host_followme": lambda o: 1 + 4 * (1 if o[7] < 0.5 else 0),
        "ca_followme": lambda o: 3 + 4 * (1 if o[7] < 0.5 else 0),
-       "ca_nomig": lambda o: 3}
+       "ca_nomig": lambda o: 3,
+       # greedy: offload a window to the host when the own analysis queue is not empty and the host is the current
+       # Edge server (follow-me migration, one at a time); otherwise process it on the device
+       "greedy_followme": lambda o: (1 if (o[1] * 5 >= 1 and o[7] > 0.5) else 0)
+                                    + 4 * (1 if (o[7] < 0.5 and o[11] == 0) else 0)}
 
 
 def run(job):
