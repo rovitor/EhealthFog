@@ -18,6 +18,10 @@ POL = {"local": lambda o: 0, "host_nomig": lambda o: 1, "cloud": lambda o: 2,
        # while the host is already there or a migration is running); windows go to the host
        "host_fogfollowme": lambda o: 1 + 4 * 2,
        "ca_fogfollowme": lambda o: 3 + 4 * 2,
+       # migration-aware Edge follow-me (distilled from the individual-reward MAPPO policy, seed 1): the service
+       # always follows the patient to the current Edge server; a window goes to the service only when no live
+       # migration is running and the probed delay to the host is below D/2, otherwise it is processed locally
+       "ma_edge_followme": lambda o: (1 if (o[11] <= 0.024 and o[6] <= 0.519) else 0) + 4 * 1,
        # greedy: offload a window to the host when the own analysis queue is not empty and the host is the current
        # Edge server (follow-me migration, one at a time); otherwise process it on the device
        "greedy_followme": lambda o: (1 if (o[1] * 5 >= 1 and o[7] > 0.5) else 0)
