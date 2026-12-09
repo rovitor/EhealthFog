@@ -25,9 +25,10 @@ class EhealthGym(gym.Env):
 
     def __init__(self, scenario: str = "mobile", seed0: int = 1000, **kw):
         reward = {k[3:]: v for k, v in kw.items() if k.startswith("rw_")}
-        sim = {k: v for k, v in kw.items() if not k.startswith("rw_") and k not in ("n_targets", "n_actions")}
+        sim = {k: v for k, v in kw.items() if not k.startswith("rw_") and k not in ("n_targets", "n_actions", "n_normal")}
         if scenario == "mobile":
-            self._env = EhealthMobileEnv(sim=sim, reward=reward, n_targets=int(kw.get("n_targets", 3)))
+            self._env = EhealthMobileEnv(sim=sim, reward=reward, n_targets=int(kw.get("n_targets", 3)),
+                                         n_normal=int(kw.get("n_normal", 1)))
         else:
             self._env = EhealthWardEnv(sim=sim, reward=reward, n_actions=int(kw.get("n_actions", 2)))
         self.agents = list(self._env.possible_agents)

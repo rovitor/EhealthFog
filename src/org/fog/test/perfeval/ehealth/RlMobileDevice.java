@@ -15,7 +15,9 @@ import org.fog.utils.FogEvents;
  * each critical window where the current action of its agent says: its own processor, the server that hosts its
  * analysis service ({@link RlNetwork#host}), or the Cloud. Servers (Edge servers and Fog nodes, role FOG; the
  * Cloud) execute the window with the inherited processor-sharing model and return the result directly to the
- * patient's current position. Delays come from {@link RlNetwork}.
+ * patient's current position. Delays come from {@link RlNetwork}. With normalOffload=1 the agent also chooses where the
+ * routine (NORMAL) windows run: its own device or the service host ({@link #NTARGET}); the routine result (HISTORY)
+ * then goes up to the Cloud storage from that server.
  */
 public class RlMobileDevice extends CriticalityAwareFogDevice {
 
@@ -23,6 +25,9 @@ public class RlMobileDevice extends CriticalityAwareFogDevice {
 
     /** Current target of every patient (index = patient), set by RlMobileController. */
     public static int[] TARGET = new int[0];
+
+    /** Where each patient's routine (NORMAL) windows go: 0 own device, 1 service host (needs normalOffload=1). */
+    public static int[] NTARGET = new int[0];
 
     int epochCritical = 0, epochOffloaded = 0;
 
@@ -63,6 +68,21 @@ public class RlMobileDevice extends CriticalityAwareFogDevice {
                 return;
             }
             // LOCAL: the parent class (POLICY = LOCAL) records the decision and queues the window
+        }
+        if (getRole() == Role.EDGE && tuple.getDirection() == Tuple.UP && NORMAL.equals(tuple.getTupleType())
+                && "Routine_Module".equals(tuple.getDestModuleName()) && NTARGET.length > 0) {
+            int p = getPatientIndex();
+            if (NTARGET[p] == 1) {
+                double now = CloudSim.clock();
+                int dest = net.serviceHost(p, now);
+                double size = tuple.getCloudletFileSize();
+                double delay = net.up(p, dest, size, true);
+                if (dest == net.host[p]) delay = Math.max(now + delay, net.migratingUntil[p]) - now;   // wait for a migration
+                NetworkBytes.total += (long) size;
+                NetworkBytes.edgeToFog += (long) size;
+                send(dest, delay, FogEvents.TUPLE_ARRIVAL, tuple);
+                return;
+            }
         }
         if (getRole() != Role.EDGE && tuple.getDirection() == Tuple.DOWN && RESPONSE.equals(tuple.getTupleType())) {
             Integer p = net.remote.remove(tuple.getActualTupleId());

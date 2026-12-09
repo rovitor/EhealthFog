@@ -22,6 +22,10 @@ POL = {"local": lambda o: 0, "host_nomig": lambda o: 1, "cloud": lambda o: 2,
        # always follows the patient to the current Edge server; a window goes to the service only when no live
        # migration is running and the probed delay to the host is below D/2, otherwise it is processed locally
        "ma_edge_followme": lambda o: (1 if (o[11] <= 0.024 and o[6] <= 0.519) else 0) + 4 * 1,
+       # with n_normal=2 (normalOffload=1): action = target + 4 * (migration + 3 * routine), routine 1 = the routine
+       # windows go to the service host. MA-EFM plus routine offload when the own routine queue is not empty
+       "ma_efm_routine": lambda o: (1 if (o[11] <= 0.024 and o[6] <= 0.519) else 0)
+                                   + 4 * (1 + 3 * (1 if (o[11] <= 0.024 and o[6] <= 0.519 and o[2] * 20 >= 1) else 0)),
        # greedy: offload a window to the host when the own analysis queue is not empty and the host is the current
        # Edge server (follow-me migration, one at a time); otherwise process it on the device
        "greedy_followme": lambda o: (1 if (o[1] * 5 >= 1 and o[7] > 0.5) else 0)
@@ -30,9 +34,12 @@ POL = {"local": lambda o: 0, "host_nomig": lambda o: 1, "cloud": lambda o: 2,
 
 def run(job):
     seed, sim = job
-    env = EhealthMobileEnv(sim=sim, n_targets=4)
+    nn = 2 if int(sim.get("normalOffload", 0)) else 1
+    env = EhealthMobileEnv(sim=sim, n_targets=4, n_normal=nn)
     rows = []
     for name, pol in POL.items():
+        if nn == 1 and name == "ma_efm_routine":
+            continue
         obs, _ = env.reset(seed=seed); done = False; ret = 0.0
         while not done:
             obs, r, term, _, info = env.step({a: pol(obs[a]) for a in env.possible_agents})

@@ -15,7 +15,7 @@ import org.fog.utils.FogEvents;
 /**
  * Decision epochs of the mobile scenario (phase B). At each epoch the patients move, handovers update the
  * attachment of their devices, and one message with the (normalised) observations and the reward components of
- * the epoch is exchanged with Python. The action of agent p is one byte: target + 4 * migration, with
+ * the epoch is exchanged with Python. The action of agent p is one byte: target + 4 * migration + 16 * routine target, with
  * target 0 = own device, 1 = service host, 2 = Cloud, 3 = CriticalityAware rule (baselines) and
  * migration 0 = keep the host, 1 = move the service to the current Edge server, 2 = to its Fog node.
  * Message layout: as RlController.
@@ -66,7 +66,8 @@ public class RlMobileController extends Controller {
             for (int p = 0; p < devs.length; p++) {
                 int a = actions[p] & 0xFF;
                 RlMobileDevice.TARGET[p] = a % 4;
-                int m = a / 4;
+                int m = (a % 16) / 4;
+                if (RlMobileDevice.NTARGET.length > 0) RlMobileDevice.NTARGET[p] = a / 16;
                 if (m == 1) net.migrate(p, net.attached[p], now);
                 else if (m == 2) net.migrate(p, net.fogOf.get(net.attached[p]), now);
             }

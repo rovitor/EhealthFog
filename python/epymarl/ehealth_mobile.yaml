@@ -30,6 +30,7 @@ env_args:
   deadline: 20
   drainCap: 2000
   n_targets: 3               # 0 own device, 1 service host, 2 Cloud (x 3 migration options)
+  n_normal: 1                # 2: the agent also sends its routine windows to the device (0) or the service host (1)
   # reward weights (see ehealth_marl/mobile_env.py)
   rw_alpha: 1.0
   rw_eta: 0.1

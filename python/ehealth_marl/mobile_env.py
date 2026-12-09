@@ -4,6 +4,8 @@ servers, Fog nodes and the Cloud, with logical migration of each patient's analy
 Action of each agent, every epoch: Discrete(n_targets * 3) = target x migration
     target    0 own device, 1 service host, 2 Cloud (3 = CriticalityAware rule, only with n_targets=4)
     migration 0 keep the host, 1 move the service to the current Edge server, 2 move it to that Edge's Fog node
+    With n_normal=2 (needs sim normalOffload=1) the action is Discrete(n_targets * 3 * 2): the last factor says where
+    the routine (NORMAL) windows run, 0 own device, 1 service host.
 Shared reward:
     r = -( sum_i [L_i^crit / D + alpha * miss_i + eta * L_i^norm / D_norm + beta * mig_i] ) / N
         - delta * backhaul_bytes / B
@@ -32,19 +34,23 @@ N_MIG = 3
 
 
 def encode(action: int, n_targets: int) -> int:
-    """Agent action -> byte understood by RlMobileController (target + 4 * migration)."""
-    return (action % n_targets) + 4 * (action // n_targets)
+    """Agent action -> byte understood by RlMobileController (target + 4 * migration + 16 * routine target)."""
+    rest = action // n_targets
+    return (action % n_targets) + 4 * (rest % N_MIG) + 16 * (rest // N_MIG)
 
 
 class EhealthMobileEnv(ParallelEnv):
     metadata = {"name": "ehealth_mobile_v0", "render_modes": []}
     OBS_DIM = 20
 
-    def __init__(self, sim: dict | None = None, reward: dict | None = None, n_targets: int = 3,
+    def __init__(self, sim: dict | None = None, reward: dict | None = None, n_targets: int = 3, n_normal: int = 1,
                  bridge: SimBridge | None = None, **bridge_kwargs):
         self.sim_args = {**DEFAULT_SIM, **(sim or {})}
         self.rw = {**DEFAULT_REWARD, **(reward or {})}
         self.n_targets = n_targets
+        self.n_normal = n_normal
+        if n_normal > 1:
+            self.sim_args["normalOffload"] = 1
         n = int(self.sim_args["patients"])
         self.possible_agents = [f"patient_{i}" for i in range(n)]
         self.agents: list[str] = []
@@ -58,7 +64,7 @@ class EhealthMobileEnv(ParallelEnv):
 
     @functools.lru_cache(maxsize=None)
     def action_space(self, agent):
-        return spaces.Discrete(self.n_targets * N_MIG)
+        return spaces.Discrete(self.n_targets * N_MIG * self.n_normal)
 
     def state(self) -> np.ndarray:
         m = self._last

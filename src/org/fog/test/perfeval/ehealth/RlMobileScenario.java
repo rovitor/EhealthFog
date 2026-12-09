@@ -77,6 +77,8 @@ public final class RlMobileScenario {
         Metrics.HISTORY_FRACTION = EhealthFogV2.HISTORY_SEL;
         Config.MAX_SIMULATION_TIME = (int) (simTime + drainCap + 1000);
         RlMobileDevice.TARGET = new int[patients];
+        boolean normalOffload = Integer.parseInt(a.getOrDefault("normalOffload", "0")) != 0;
+        RlMobileDevice.NTARGET = normalOffload ? new int[patients] : new int[0];
 
         RlNetwork net = new RlNetwork(patients, seed);
         net.wLat = d(a, "wLat", net.wLat); net.wBw = d(a, "wBw", net.wBw);
@@ -175,7 +177,10 @@ public final class RlMobileScenario {
             mapping.addModuleToDevice("Routine_Module", e);
             mapping.addModuleToDevice("Analysis_Module", e);
         }
-        for (String s : serverNames) mapping.addModuleToDevice("Analysis_Module", s);
+        for (String s : serverNames) {
+            mapping.addModuleToDevice("Analysis_Module", s);
+            if (normalOffload) mapping.addModuleToDevice("Routine_Module", s);
+        }
         mapping.addModuleToDevice("Analysis_Module", "cloud");
         mapping.addModuleToDevice("Storage_Module", "cloud");
         ModulePlacement placement = new ModulePlacementMapping(devices, app, mapping);
@@ -186,7 +191,7 @@ public final class RlMobileScenario {
         }
         for (FogDevice dv : devices) {
             Role r = ((CriticalityAwareFogDevice) dv).getRole();
-            int expected = r == Role.EDGE ? 4 : r == Role.CLOUD ? 2 : 1;
+            int expected = r == Role.EDGE ? 4 : r == Role.CLOUD ? 2 : normalOffload ? 2 : 1;
             List<AppModule> mods = placement.getDeviceToModuleMap().get(dv.getId());
             int got = mods == null ? 0 : mods.size();
             if (got != expected)
