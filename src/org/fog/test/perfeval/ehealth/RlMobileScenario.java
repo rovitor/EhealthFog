@@ -79,6 +79,9 @@ public final class RlMobileScenario {
         RlMobileDevice.TARGET = new int[patients];
         boolean normalOffload = Integer.parseInt(a.getOrDefault("normalOffload", "0")) != 0;
         RlMobileDevice.NTARGET = normalOffload ? new int[patients] : new int[0];
+        RlMobileDevice.ROUTINE_CAP = Integer.parseInt(a.getOrDefault("routineCap", "0"));
+        RlMobileDevice.REJECT_RTT = Integer.parseInt(a.getOrDefault("rejectRtt", "0"));
+        RlMobileDevice.REFUSED.clear();
 
         RlNetwork net = new RlNetwork(patients, seed);
         net.wLat = d(a, "wLat", net.wLat); net.wBw = d(a, "wBw", net.wBw);

@@ -29,6 +29,17 @@ public class RlMobileDevice extends CriticalityAwareFogDevice {
     /** Where each patient's routine (NORMAL) windows go: 0 own device, 1 service host (needs normalOffload=1). */
     public static int[] NTARGET = new int[0];
 
+    /** Admission control for routine windows on the servers: a server that already holds this many routine windows
+     *  (queued or running) refuses new ones, which then run on the patient's device. 0 = no limit. */
+    public static int ROUTINE_CAP = 0;
+
+    /** 1: a refused routine window first travels to the server and back (it learns of the refusal there), so it
+     *  reaches the device's own queue one round trip later; 0: the device knows the server state for free. */
+    public static int REJECT_RTT = 0;
+
+    /** Routine windows that came back refused and must now run locally. */
+    static final java.util.Set<Integer> REFUSED = new java.util.HashSet<>();
+
     int epochCritical = 0, epochOffloaded = 0;
 
     public RlMobileDevice(String name, FogDeviceCharacteristics characteristics, VmAllocationPolicy vmAllocationPolicy,
@@ -72,15 +83,29 @@ public class RlMobileDevice extends CriticalityAwareFogDevice {
         if (getRole() == Role.EDGE && tuple.getDirection() == Tuple.UP && NORMAL.equals(tuple.getTupleType())
                 && "Routine_Module".equals(tuple.getDestModuleName()) && NTARGET.length > 0) {
             int p = getPatientIndex();
-            if (NTARGET[p] == 1) {
-                double now = CloudSim.clock();
-                int dest = net.serviceHost(p, now);
+            if (REFUSED.remove(tuple.getActualTupleId())) { super.processTupleArrival(ev); return; }
+            double now0 = CloudSim.clock();
+            int dest0 = net.serviceHost(p, now0);
+            boolean admitted = ROUTINE_CAP <= 0 || ((CriticalityAwareFogDevice) CloudSim.getEntity(dest0)).backlog()
+                    .getOrDefault("Routine_Module", 0) < ROUTINE_CAP;
+            if (NTARGET[p] == 1 && admitted) {
+                double now = now0;
+                int dest = dest0;
                 double size = tuple.getCloudletFileSize();
                 double delay = net.up(p, dest, size, true);
                 if (dest == net.host[p]) delay = Math.max(now + delay, net.migratingUntil[p]) - now;   // wait for a migration
                 NetworkBytes.total += (long) size;
                 NetworkBytes.edgeToFog += (long) size;
                 send(dest, delay, FogEvents.TUPLE_ARRIVAL, tuple);
+                return;
+            }
+            if (NTARGET[p] == 1 && REJECT_RTT == 1) {
+                double size = tuple.getCloudletFileSize();
+                double rtt = net.up(p, dest0, size, true) + net.path(dest0, net.attached[p], 100, true) + net.wireless(100);
+                NetworkBytes.total += (long) size;
+                NetworkBytes.edgeToFog += (long) size;
+                REFUSED.add(tuple.getActualTupleId());
+                send(getId(), rtt, FogEvents.TUPLE_ARRIVAL, tuple);
                 return;
             }
         }
