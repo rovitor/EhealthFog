@@ -24,7 +24,7 @@ SCENARIOS = {
     "weakedge": dict(edgeServerMips=3000),
 }
 RW = dict(alpha=2.0, eta=0.01, beta=0.5, delta=0.0, lcap=5.0)   # team rw2 return
-CAP = dict(routineCap=5, rejectRtt=1)                             # admission control of routine windows
+CAP = dict(routineCapPerKmips=0.5, rejectRtt=1)   # admission control of routine windows, limit scaled to server MIPS
 
 
 def A(t, m, n=0):

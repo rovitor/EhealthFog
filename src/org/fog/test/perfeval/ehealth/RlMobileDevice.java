@@ -33,6 +33,16 @@ public class RlMobileDevice extends CriticalityAwareFogDevice {
      *  (queued or running) refuses new ones, which then run on the patient's device. 0 = no limit. */
     public static int ROUTINE_CAP = 0;
 
+    /** If > 0, the admission limit of each server scales with its capacity: max(1, floor(k * MIPS / 1000)),
+     *  replacing {@link #ROUTINE_CAP}. */
+    public static double ROUTINE_CAP_PER_KMIPS = 0;
+
+    static int routineCap(CriticalityAwareFogDevice d) {
+        if (ROUTINE_CAP_PER_KMIPS > 0)
+            return Math.max(1, (int) Math.floor(ROUTINE_CAP_PER_KMIPS * d.getHost().getTotalMips() / 1000.0));
+        return ROUTINE_CAP;
+    }
+
     /** 1: a refused routine window first travels to the server and back (it learns of the refusal there), so it
      *  reaches the device's own queue one round trip later; 0: the device knows the server state for free. */
     public static int REJECT_RTT = 0;
@@ -86,8 +96,9 @@ public class RlMobileDevice extends CriticalityAwareFogDevice {
             if (REFUSED.remove(tuple.getActualTupleId())) { super.processTupleArrival(ev); return; }
             double now0 = CloudSim.clock();
             int dest0 = net.serviceHost(p, now0);
-            boolean admitted = ROUTINE_CAP <= 0 || ((CriticalityAwareFogDevice) CloudSim.getEntity(dest0)).backlog()
-                    .getOrDefault("Routine_Module", 0) < ROUTINE_CAP;
+            CriticalityAwareFogDevice server = (CriticalityAwareFogDevice) CloudSim.getEntity(dest0);
+            int cap = routineCap(server);
+            boolean admitted = cap <= 0 || server.backlog().getOrDefault("Routine_Module", 0) < cap;
             if (NTARGET[p] == 1 && admitted) {
                 double now = now0;
                 int dest = dest0;

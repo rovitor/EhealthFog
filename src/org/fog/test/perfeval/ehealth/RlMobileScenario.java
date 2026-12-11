@@ -80,6 +80,7 @@ public final class RlMobileScenario {
         boolean normalOffload = Integer.parseInt(a.getOrDefault("normalOffload", "0")) != 0;
         RlMobileDevice.NTARGET = normalOffload ? new int[patients] : new int[0];
         RlMobileDevice.ROUTINE_CAP = Integer.parseInt(a.getOrDefault("routineCap", "0"));
+        RlMobileDevice.ROUTINE_CAP_PER_KMIPS = Double.parseDouble(a.getOrDefault("routineCapPerKmips", "0"));
         RlMobileDevice.REJECT_RTT = Integer.parseInt(a.getOrDefault("rejectRtt", "0"));
         RlMobileDevice.REFUSED.clear();
 
