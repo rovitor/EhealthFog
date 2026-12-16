@@ -142,6 +142,9 @@ public final class RlMobileScenario {
         }
         net.initPatients(d(a, "vehFrac", 0.5));
 
+        // anomalyTrace=<file>: criticality labels read from recorded beat annotations (RlTraceSensor) instead of p
+        String trace = a.get("anomalyTrace");
+        if (trace != null) RlTraceSensor.load(trace);
         // ---- patients: device (the gateway of the Sensors paper), sensors and alarm ----
         RlMobileDevice[] devs = new RlMobileDevice[patients];
         for (int i = 0; i < patients; i++) {
@@ -151,12 +154,18 @@ public final class RlMobileScenario {
             devices.add(dv);
             devs[i] = dv;
             net.device[i] = dv.getId();
-            Sensor ecg = new TrackedSensor("Sensor_ECG_" + i, "ECG", broker.getId(), EhealthFogV2.APP,
-                    new SeededExponentialDistribution(EhealthFogV2.ECG_MEAN_MS / load, seed * 100003L + 2L * i), i, 0);
+            Sensor ecg = trace != null
+                    ? new RlTraceSensor("Sensor_ECG_" + i, "ECG", broker.getId(), EhealthFogV2.APP,
+                        new SeededExponentialDistribution(EhealthFogV2.ECG_MEAN_MS / load, seed * 100003L + 2L * i), i, 0, seed)
+                    : new TrackedSensor("Sensor_ECG_" + i, "ECG", broker.getId(), EhealthFogV2.APP,
+                        new SeededExponentialDistribution(EhealthFogV2.ECG_MEAN_MS / load, seed * 100003L + 2L * i), i, 0);
             ecg.setGatewayDeviceId(dv.getId());
             ecg.setLatency(1.0);
-            Sensor oxi = new TrackedSensor("Sensor_Oximetro_" + i, "OXIMETRO", broker.getId(), EhealthFogV2.APP,
-                    new SeededExponentialDistribution(EhealthFogV2.OXI_MEAN_MS / load, seed * 100003L + 2L * i + 1), i, 1);
+            Sensor oxi = trace != null
+                    ? new RlTraceSensor("Sensor_Oximetro_" + i, "OXIMETRO", broker.getId(), EhealthFogV2.APP,
+                        new SeededExponentialDistribution(EhealthFogV2.OXI_MEAN_MS / load, seed * 100003L + 2L * i + 1), i, 1, seed)
+                    : new TrackedSensor("Sensor_Oximetro_" + i, "OXIMETRO", broker.getId(), EhealthFogV2.APP,
+                        new SeededExponentialDistribution(EhealthFogV2.OXI_MEAN_MS / load, seed * 100003L + 2L * i + 1), i, 1);
             oxi.setGatewayDeviceId(dv.getId());
             oxi.setLatency(1.0);
             Actuator alarm = new Actuator("Alarma_" + i, broker.getId(), EhealthFogV2.APP, "ALARMA_EMERGENCIA");

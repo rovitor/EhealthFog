@@ -22,6 +22,8 @@ SCENARIOS = {
     "dev2700": dict(devMips=2700),
     "fastmob": dict(mobScale=15),
     "weakedge": dict(edgeServerMips=3000),
+    # labels from MIT-BIH beat annotations instead of independent 5% draws (bursty, per-patient heterogeneity)
+    "physionet": dict(anomalyTrace=str(Path(__file__).resolve().parents[2] / "dataset" / "mitdb_abnormal_beats.txt")),
 }
 RW = dict(alpha=2.0, eta=0.01, beta=0.5, delta=0.0, lcap=5.0)   # team rw2 return
 CAP = dict(routineCapPerKmips=0.5, rejectRtt=1)   # admission control of routine windows, limit scaled to server MIPS
