@@ -45,29 +45,41 @@ public class RlTraceSensor extends Sensor {
 
     public static int recordCount() { return records.size(); }
 
-    private static double keepProb = 1.0;     // probability of keeping each run of abnormal beats
+    private static double[] keepProb;         // per record: probability of keeping each run of abnormal beats
 
     /**
-     * Rescales the labels to a target mean abnormal rate (anomalyTraceRate) by keeping each whole run of abnormal
-     * beats with probability target / (mean abnormal fraction over records). Runs are kept or dropped as a whole,
-     * so bursts and the ranking of patients are preserved. A target of 0 or below leaves the trace unchanged.
+     * Rescales the labels to a target mean abnormal rate (anomalyTraceRate). Each record's abnormal fraction f is
+     * first clipped at anomalyTraceClip (so no patient bursts far above the others), then all records are scaled by
+     * the same factor so the mean over records equals the target. Whole runs of abnormal beats are kept with
+     * probability rate/f, so bursts and the ranking of patients are preserved. Target <= 0 leaves the trace unchanged.
      */
-    public static synchronized void setTargetRate(double target) {
-        if (target <= 0) { keepProb = 1.0; return; }
+    public static synchronized void setTargetRate(double target, double clip) {
+        keepProb = null;
+        if (target <= 0) return;
+        int n = records.size();
+        double[] f = new double[n], g = new double[n];
         double m = 0;
-        for (String r : records) { int c = 0; for (int i = 0; i < r.length(); i++) if (r.charAt(i) == '1') c++; m += (double) c / r.length(); }
-        m /= records.size();
-        keepProb = Math.min(1.0, target / m);
+        for (int k = 0; k < n; k++) {
+            String r = records.get(k); int c = 0;
+            for (int i = 0; i < r.length(); i++) if (r.charAt(i) == '1') c++;
+            f[k] = (double) c / r.length();
+            g[k] = clip > 0 ? Math.min(f[k], clip) : f[k];
+            m += g[k];
+        }
+        m /= n;
+        keepProb = new double[n];
+        for (int k = 0; k < n; k++) keepProb[k] = f[k] > 0 ? Math.min(1.0, target / m * g[k] / f[k]) : 1.0;
     }
 
-    private static String thin(String s, Random rnd) {
-        if (keepProb >= 1.0) return s;
+    private static String thin(int k, Random rnd) {
+        String s = records.get(k);
+        if (keepProb == null || keepProb[k] >= 1.0) return s;
         StringBuilder b = new StringBuilder(s);
         int i = 0;
         while (i < b.length()) {
             if (b.charAt(i) != '1') { i++; continue; }
             int j = i; while (j < b.length() && b.charAt(j) == '1') j++;
-            if (rnd.nextDouble() >= keepProb) for (int k = i; k < j; k++) b.setCharAt(k, '0');
+            if (rnd.nextDouble() >= keepProb[k]) for (int q = i; q < j; q++) b.setCharAt(q, '0');
             i = j;
         }
         return b.toString();
@@ -85,7 +97,7 @@ public class RlTraceSensor extends Sensor {
         this.patient = patient;
         this.sensorKey = 2L * patient + sensorSlot;
         Random rnd = new Random(seed * 7919L + patient);           // same record for both sensors of a patient
-        this.seq = thin(records.get(rnd.nextInt(records.size())), new Random(seed * 15485863L + patient));
+        this.seq = thin(rnd.nextInt(records.size()), new Random(seed * 15485863L + patient));
         Random off = new Random(seed * 104729L + sensorKey);
         this.pos = off.nextInt(seq.length());
     }
