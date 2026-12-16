@@ -144,7 +144,7 @@ public final class RlMobileScenario {
 
         // anomalyTrace=<file>: criticality labels read from recorded beat annotations (RlTraceSensor) instead of p
         String trace = a.get("anomalyTrace");
-        if (trace != null) RlTraceSensor.load(trace);
+        if (trace != null) { RlTraceSensor.load(trace); RlTraceSensor.setTargetRate(d(a, "anomalyTraceRate", 0)); }
         // ---- patients: device (the gateway of the Sensors paper), sensors and alarm ----
         RlMobileDevice[] devs = new RlMobileDevice[patients];
         for (int i = 0; i < patients; i++) {

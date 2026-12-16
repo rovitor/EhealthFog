@@ -45,6 +45,34 @@ public class RlTraceSensor extends Sensor {
 
     public static int recordCount() { return records.size(); }
 
+    private static double keepProb = 1.0;     // probability of keeping each run of abnormal beats
+
+    /**
+     * Rescales the labels to a target mean abnormal rate (anomalyTraceRate) by keeping each whole run of abnormal
+     * beats with probability target / (mean abnormal fraction over records). Runs are kept or dropped as a whole,
+     * so bursts and the ranking of patients are preserved. A target of 0 or below leaves the trace unchanged.
+     */
+    public static synchronized void setTargetRate(double target) {
+        if (target <= 0) { keepProb = 1.0; return; }
+        double m = 0;
+        for (String r : records) { int c = 0; for (int i = 0; i < r.length(); i++) if (r.charAt(i) == '1') c++; m += (double) c / r.length(); }
+        m /= records.size();
+        keepProb = Math.min(1.0, target / m);
+    }
+
+    private static String thin(String s, Random rnd) {
+        if (keepProb >= 1.0) return s;
+        StringBuilder b = new StringBuilder(s);
+        int i = 0;
+        while (i < b.length()) {
+            if (b.charAt(i) != '1') { i++; continue; }
+            int j = i; while (j < b.length() && b.charAt(j) == '1') j++;
+            if (rnd.nextDouble() >= keepProb) for (int k = i; k < j; k++) b.setCharAt(k, '0');
+            i = j;
+        }
+        return b.toString();
+    }
+
     private final int patient;
     private final long sensorKey;
     private long index = 0;
@@ -57,7 +85,7 @@ public class RlTraceSensor extends Sensor {
         this.patient = patient;
         this.sensorKey = 2L * patient + sensorSlot;
         Random rnd = new Random(seed * 7919L + patient);           // same record for both sensors of a patient
-        this.seq = records.get(rnd.nextInt(records.size()));
+        this.seq = thin(records.get(rnd.nextInt(records.size())), new Random(seed * 15485863L + patient));
         Random off = new Random(seed * 104729L + sensorKey);
         this.pos = off.nextInt(seq.length());
     }
