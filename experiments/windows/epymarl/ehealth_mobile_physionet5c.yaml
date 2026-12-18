@@ -1,0 +1,54 @@
+# EPyMARL environment config for the mobile e-health scenario (copied to $EPYMARL/src/config/envs/ by
+# python/train_epymarl.sh). Every key used on the command line must be declared here (sacred rule).
+env: "gymma"
+
+env_args:
+  key: "ehealth_marl.epymarl_gym:ehealth-mobile-v0"
+  time_limit: 400            # > joint steps per episode (simTime / epoch + drain step)
+  pretrained_wrapper: null
+  seed0: 1000                # first episode seed; consecutive episodes use seed0 + k
+  # simulator (see RlMobileScenario / RlNetwork)
+  patients: 50
+  fogs: 12
+  load: 1.0
+  anomaly: 0.05
+  devMips: 3000
+  edgeServerMips: 6000
+  fogMips: 10000
+  vehFrac: 0.5
+  mobScale: 1.0
+  stateBytes: 2000000
+  contention: 0              # 1: FIFO queues on the wired links (RlNetwork)
+  bgUtil: 0.0                # background utilisation of the wired links (with contention)
+  bgBurst: 15000             # background burst size (bytes)
+  migPriority: 0             # 1: critical traffic before migrations (low-priority migration queues)
+  liveMigration: 0           # 1: pre-copy live migration (service keeps running on the old host)
+  stopCopyFrac: 0.05         # fraction of the state sent in the stop-and-copy phase
+  routineCap: 0              # admission control of routine windows on the servers (0 = none)
+  routineCapPerKmips: 0.0    # >0: per-server limit max(1, floor(k * MIPS / 1000)), replaces routineCap
+  rejectRtt: 0               # 1: a refused routine window pays the round trip before running locally
+  anomalyTrace: "C:/Users/LABORATORIO/Documents/Rommel/A_FutureInternet_MADRL_Movilidad/src/EhealthFog/dataset/mitdb_abnormal_beats.txt"
+  anomalyTraceRate: 0.05
+  anomalyTraceClip: 0.15
+  simTime: 10000
+  warmup: 1000
+  epoch: 50
+  deadline: 20
+  drainCap: 2000
+  n_targets: 3               # 0 own device, 1 service host, 2 Cloud (x 3 migration options)
+  n_normal: 1                # 2: the agent also sends its routine windows to the device (0) or the service host (1)
+  # reward weights (see ehealth_marl/mobile_env.py)
+  rw_alpha: 1.0
+  rw_eta: 0.1
+  rw_beta: 0.5
+  rw_delta: 0.0
+  rw_lcap: 0.0               # >0: cap of L/D per critical window in the reward
+  rw_mix: 0.0                # >0: individual rewards (with common_reward=False), see mobile_env.py
+
+test_greedy: True
+test_nepisode: 8
+test_interval: 20000
+log_interval: 4000
+runner_log_interval: 4000
+learner_log_interval: 4000
+t_max: 1000000

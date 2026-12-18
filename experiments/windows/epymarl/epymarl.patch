@@ -1,0 +1,43 @@
+diff --git a/src/envs/__init__.py b/src/envs/__init__.py
+index 55fec42..ebe7ae0 100644
+--- a/src/envs/__init__.py
++++ b/src/envs/__init__.py
+@@ -3,7 +3,10 @@ import sys
+ 
+ from .multiagentenv import MultiAgentEnv
+ from .gymma import GymmaWrapper
+-from .smaclite_wrapper import SMACliteWrapper
++try:
++    from .smaclite_wrapper import SMACliteWrapper
++except (ImportError, OSError):
++    SMACliteWrapper = None
+ 
+ 
+ if sys.platform == "linux":
+diff --git a/src/main.py b/src/main.py
+index 12e99bf..8883ac2 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -121,6 +121,9 @@ if __name__ == "__main__":
+         elif param.startswith("env_args.key"):
+             map_name = param.split("=")[1]
+ 
++    if os.name == "nt":  # Windows: ':' is not allowed in file names
++        map_name = map_name.replace(":", "-")
++
+     # Save to disk by default for sacred
+     logger.info("Saving to FileStorageObserver in results/sacred.")
+     file_obs_path = os.path.join(
+diff --git a/src/run.py b/src/run.py
+index 41e0a38..63f640f 100644
+--- a/src/run.py
++++ b/src/run.py
+@@ -46,6 +46,8 @@ def run(_run, _config, _log):
+     unique_token = (
+         f"{_config['name']}_seed{_config['seed']}_{map_name}_{datetime.datetime.now()}"
+     )
++    if os.name == "nt":  # Windows: ':' is not allowed in file names
++        unique_token = unique_token.replace(":", "-")
+ 
+     args.unique_token = unique_token
+     if args.use_tensorboard:

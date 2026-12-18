@@ -1,0 +1,140 @@
+diff --git a/src/epymarl/src/components/action_selectors.py b/src/epymarl_eval/src/components/action_selectors.py
+index 9115b84..e4e4190 100644
+--- a/src/epymarl/src/components/action_selectors.py
++++ b/src/epymarl_eval/src/components/action_selectors.py
+@@ -70,6 +70,9 @@ class SoftPoliciesSelector():
+         self.args = args
+ 
+     def select_action(self, agent_inputs, avail_actions, t_env, test_mode=False):
++        # eval copy: greedy (argmax) when test_mode and test_greedy, as the other selectors do
++        if test_mode and getattr(self.args, "test_greedy", True):
++            return agent_inputs.max(dim=2)[1]
+         m = Categorical(agent_inputs)
+         picked_actions = m.sample().long()
+         return picked_actions
+diff --git a/src/epymarl/src/config/default.yaml b/src/epymarl_eval/src/config/default.yaml
+index eb940d9..2a46f98 100644
+--- a/src/epymarl/src/config/default.yaml
++++ b/src/epymarl_eval/src/config/default.yaml
+@@ -10,6 +10,7 @@ env_args: {} # Arguments for the environment
+ batch_size_run: 1 # Number of environments to run in parallel
+ test_nepisode: 20 # Number of episodes to test for
+ test_interval: 2000 # Test after {} timesteps have passed
++torch_seed: null # eval copy: seed for torch/numpy (null: use seed)
+ test_greedy: True # Use greedy evaluation (if False, will set epsilon floor to 0
+ log_interval: 2000 # Log summary of stats after every {} timesteps
+ runner_log_interval: 2000 # Log runner stats (not test stats) every {} timesteps
+diff --git a/src/epymarl/src/config/envs/ehealth_mobile.yaml b/src/epymarl_eval/src/config/envs/ehealth_mobile.yaml
+index a6763b7..a8f06d1 100644
+--- a/src/epymarl/src/config/envs/ehealth_mobile.yaml
++++ b/src/epymarl_eval/src/config/envs/ehealth_mobile.yaml
+@@ -24,9 +24,6 @@ env_args:
+   migPriority: 0             # 1: critical traffic before migrations (low-priority migration queues)
+   liveMigration: 0           # 1: pre-copy live migration (service keeps running on the old host)
+   stopCopyFrac: 0.05         # fraction of the state sent in the stop-and-copy phase
+-  routineCap: 0              # admission control of routine windows on the servers (0 = none)
+-  routineCapPerKmips: 0.0    # >0: per-server limit max(1, floor(k * MIPS / 1000)), replaces routineCap
+-  rejectRtt: 0               # 1: a refused routine window pays the round trip before running locally
+   simTime: 10000
+   warmup: 1000
+   epoch: 50
+diff --git a/src/epymarl/src/config/envs/ehealth_mobile_physionet5c.yaml b/src/epymarl/src/config/envs/ehealth_mobile_physionet5c.yaml
+deleted file mode 100644
+index 5ba06f1..0000000
+--- a/src/epymarl/src/config/envs/ehealth_mobile_physionet5c.yaml
++++ /dev/null
+@@ -1,54 +0,0 @@
+-# EPyMARL environment config for the mobile e-health scenario (copied to $EPYMARL/src/config/envs/ by
+-# python/train_epymarl.sh). Every key used on the command line must be declared here (sacred rule).
+-env: "gymma"
+-
+-env_args:
+-  key: "ehealth_marl.epymarl_gym:ehealth-mobile-v0"
+-  time_limit: 400            # > joint steps per episode (simTime / epoch + drain step)
+-  pretrained_wrapper: null
+-  seed0: 1000                # first episode seed; consecutive episodes use seed0 + k
+-  # simulator (see RlMobileScenario / RlNetwork)
+-  patients: 50
+-  fogs: 12
+-  load: 1.0
+-  anomaly: 0.05
+-  devMips: 3000
+-  edgeServerMips: 6000
+-  fogMips: 10000
+-  vehFrac: 0.5
+-  mobScale: 1.0
+-  stateBytes: 2000000
+-  contention: 0              # 1: FIFO queues on the wired links (RlNetwork)
+-  bgUtil: 0.0                # background utilisation of the wired links (with contention)
+-  bgBurst: 15000             # background burst size (bytes)
+-  migPriority: 0             # 1: critical traffic before migrations (low-priority migration queues)
+-  liveMigration: 0           # 1: pre-copy live migration (service keeps running on the old host)
+-  stopCopyFrac: 0.05         # fraction of the state sent in the stop-and-copy phase
+-  routineCap: 0              # admission control of routine windows on the servers (0 = none)
+-  routineCapPerKmips: 0.0    # >0: per-server limit max(1, floor(k * MIPS / 1000)), replaces routineCap
+-  rejectRtt: 0               # 1: a refused routine window pays the round trip before running locally
+-  anomalyTrace: "C:/Users/LABORATORIO/Documents/Rommel/A_FutureInternet_MADRL_Movilidad/src/EhealthFog/dataset/mitdb_abnormal_beats.txt"
+-  anomalyTraceRate: 0.05
+-  anomalyTraceClip: 0.15
+-  simTime: 10000
+-  warmup: 1000
+-  epoch: 50
+-  deadline: 20
+-  drainCap: 2000
+-  n_targets: 3               # 0 own device, 1 service host, 2 Cloud (x 3 migration options)
+-  n_normal: 1                # 2: the agent also sends its routine windows to the device (0) or the service host (1)
+-  # reward weights (see ehealth_marl/mobile_env.py)
+-  rw_alpha: 1.0
+-  rw_eta: 0.1
+-  rw_beta: 0.5
+-  rw_delta: 0.0
+-  rw_lcap: 0.0               # >0: cap of L/D per critical window in the reward
+-  rw_mix: 0.0                # >0: individual rewards (with common_reward=False), see mobile_env.py
+-
+-test_greedy: True
+-test_nepisode: 8
+-test_interval: 20000
+-log_interval: 4000
+-runner_log_interval: 4000
+-learner_log_interval: 4000
+-t_max: 1000000
+diff --git a/src/epymarl/src/main.py b/src/epymarl_eval/src/main.py
+index 8883ac2..409fc68 100644
+--- a/src/epymarl/src/main.py
++++ b/src/epymarl_eval/src/main.py
+@@ -36,8 +36,10 @@ results_path = os.path.join(dirname(dirname(abspath(__file__))), "results")
+ def my_main(_run, _config, _log):
+     # Setting the random seed throughout the modules
+     config = config_copy(_config)
+-    np.random.seed(config["seed"])
+-    th.manual_seed(config["seed"])
++    # eval copy: torch_seed (default: seed) seeds the policy sampling independently of the episode seed
++    ts = config.get("torch_seed") if config.get("torch_seed") is not None else config["seed"]
++    np.random.seed(ts)
++    th.manual_seed(ts)
+     config["env_args"]["seed"] = config["seed"]
+ 
+     # run the framework
+@@ -121,9 +123,6 @@ if __name__ == "__main__":
+         elif param.startswith("env_args.key"):
+             map_name = param.split("=")[1]
+ 
+-    if os.name == "nt":  # Windows: ':' is not allowed in file names
+-        map_name = map_name.replace(":", "-")
+-
+     # Save to disk by default for sacred
+     logger.info("Saving to FileStorageObserver in results/sacred.")
+     file_obs_path = os.path.join(
+diff --git a/src/epymarl/src/run.py b/src/epymarl_eval/src/run.py
+index 63f640f..41e0a38 100644
+--- a/src/epymarl/src/run.py
++++ b/src/epymarl_eval/src/run.py
+@@ -46,8 +46,6 @@ def run(_run, _config, _log):
+     unique_token = (
+         f"{_config['name']}_seed{_config['seed']}_{map_name}_{datetime.datetime.now()}"
+     )
+-    if os.name == "nt":  # Windows: ':' is not allowed in file names
+-        unique_token = unique_token.replace(":", "-")
+ 
+     args.unique_token = unique_token
+     if args.use_tensorboard:
