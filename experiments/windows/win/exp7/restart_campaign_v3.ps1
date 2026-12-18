@@ -1,6 +1,6 @@
 # Relaunches campaign v3 alone (2026-12-17 decision: fogR only with CAP, 900 s episode timeout, status column).
 # Keep-awake stays with run_exp7.ps1, which is still running QMIX.
-$P = "C:\Users\LABORATORIO\Documents\Rommel\A_FutureInternet_MADRL_Movilidad"; $O = "$P\results\exp7"
+$P = (Resolve-Path "$PSScriptRoot\..\..\..").Path; $O = "$P\results\exp7"
 $env:Path = "C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot\bin;C:\Program Files\Git\cmd;" + $env:Path
 $env:PYTHONPATH = "$P\src\EhealthFog\python"; $env:PYTHONWARNINGS = "ignore"
 $env:JAVA_TOOL_OPTIONS = "-XX:+UseParallelGC -XX:ParallelGCThreads=2 -Xms1500m"

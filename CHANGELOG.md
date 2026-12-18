@@ -1,5 +1,26 @@
 # Changelog of the E-Health extension
 
+## v1.3.0 (December 2026) - multi-agent RL environment (Future Internet manuscript)
+
+The Sensors code of v1.2.0 is unchanged; everything below is new code in new files.
+
+### Added
+- `org.fog.test.perfeval.ehealth.Rl*` and `python/ehealth_marl`: PettingZoo/Gymnasium multi-agent environment on
+  top of iFogSim2 through Py4J, one agent per patient. Ward scenario of the Sensors paper (reproduces
+  EhealthFogV2 tuple by tuple) and a mobile scenario on the EUA Melbourne topology (118 Edge servers, 12 Fog
+  nodes, 1 Cloud) with random-waypoint patients and logical service migration.
+- Network model: FIFO contention per directed link, Poisson background traffic, migration priority, pre-copy
+  live migration and delay probes in the observation.
+- Routine-window placement by the agent (`normalOffload`), admission control of routine windows on the servers
+  (`routineCap`, `routineCapPerKmips`, `rejectRtt`).
+- Trace-driven criticality labels from MIT-BIH Arrhythmia beat annotations (`anomalyTrace`, `anomalyTraceRate`,
+  `anomalyTraceClip`; `dataset/mitdb_abnormal_beats.txt`).
+- EPyMARL integration (MAPPO, QMIX), fixed-policy baselines (local, Cloud, follow-me, greedy follow-me, Fog
+  follow-me, CriticalityAware, rules distilled from the learned policies), checkpoint evaluation on fixed seeds
+  and the validation campaign driver (`python/tests/campaign_mobile.py`).
+- `experiments/`: the scripts that produced the results of the manuscript, with the EPyMARL patches used
+  (see `experiments/README.md`).
+
 ## v1.2.0 (October 2026) - second revision round
 
 ### Fixed

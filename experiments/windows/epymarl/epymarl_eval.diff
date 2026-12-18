@@ -73,7 +73,7 @@ index 5ba06f1..0000000
 -  routineCap: 0              # admission control of routine windows on the servers (0 = none)
 -  routineCapPerKmips: 0.0    # >0: per-server limit max(1, floor(k * MIPS / 1000)), replaces routineCap
 -  rejectRtt: 0               # 1: a refused routine window pays the round trip before running locally
--  anomalyTrace: "C:/Users/LABORATORIO/Documents/Rommel/A_FutureInternet_MADRL_Movilidad/src/EhealthFog/dataset/mitdb_abnormal_beats.txt"
+-  anomalyTrace: "/ABSOLUTE/PATH/TO/EhealthFog/dataset/mitdb_abnormal_beats.txt"
 -  anomalyTraceRate: 0.05
 -  anomalyTraceClip: 0.15
 -  simTime: 10000

@@ -1,5 +1,11 @@
 # EhealthFog v1.2.0: criticality-aware task offloading for e-health monitoring in iFogSim2
 
+> **v1.3.0 (branch `marl-env`)** adds a multi-agent reinforcement learning environment on top of this code for
+> mobile patients in the edge-fog-cloud continuum (manuscript for *Future Internet*): see `python/README.md` for
+> the environment and `experiments/README.md` for the scripts of the experiments. The Sensors code below is
+> unchanged; v1.2.0 remains the version of the published article (*Sensors* 26(22):7284,
+> doi:10.3390/s26227284).
+
 Code and data for the revised manuscript *Reducing Latency in Critical E-Health Scenarios: A Priority-Based Task
 Offloading Heuristic for Edge–Fog Computing* (Torres, Cueva and Loja, submitted to *Sensors*).
 

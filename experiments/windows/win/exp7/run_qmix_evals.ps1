@@ -1,6 +1,6 @@
 # Five QMIX evaluations in parallel (main, seeds 2001-2010), then merge into results\exp7\qmix_eval.csv.
 # Launch it detached (Win32_Process Create), never as a child of an interactive session.
-$P = "C:\Users\LABORATORIO\Documents\Rommel\A_FutureInternet_MADRL_Movilidad"; $O = "$P\results\exp7"
+$P = (Resolve-Path "$PSScriptRoot\..\..\..").Path; $O = "$P\results\exp7"
 Set-Location $P
 $env:Path = "C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot\bin;C:\Program Files\Git\cmd;" + $env:Path
 $env:PYTHONPATH = "$P\src\EhealthFog\python"; $env:PYTHONWARNINGS = "ignore"

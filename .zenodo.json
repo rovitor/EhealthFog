@@ -1,8 +1,8 @@
 {
-  "title": "EhealthFog: criticality-aware task offloading for e-health monitoring in iFogSim2",
+  "title": "EhealthFog: criticality-aware task offloading and multi-agent reinforcement learning for e-health monitoring in iFogSim2",
   "upload_type": "software",
-  "version": "v1.2.0",
-  "description": "<p>Extension of the iFogSim2 simulator that evaluates a criticality-aware offloading policy (<i>CriticalityAware</i>) for hospital e-health monitoring. Each Edge gateway forwards a critical tuple to the Fog node only when its own utilization over the last 100 ms reaches a threshold and the utilization advertised by the Fog node is below a second threshold; otherwise the tuple is processed locally.</p><p>The package contains the per-tuple forwarding implementation (fair processor sharing, exact completion times, unicast return of results, per-tuple latency, transmitted bytes and busy-time energy), the scenario with three policies (Edge-local, Always-Fog, CriticalityAware), the scripts of the experimental campaign (500 runs in five experiment sets, 10 seeds per configuration) and the per-run summary of results used in the revised manuscript submitted to <i>Sensors</i>.</p><p>Version v1.2.0 (second revision of the manuscript) decides the criticality label of each sample at emission, so that the three policies label exactly the same samples; drains every run so that no tuple is excluded from the statistics; and measures latency, utilization, energy and traffic over the same interval. Version v1.1.1 added experiment E5 (sensitivity to the Fog threshold) to v1.1.0, the version that replaced v1.0.0. Version v1.0.0 contained two configuration errors (the baseline placement policy was created before the controller and placed no modules; the analysis module was installed on only one gateway). Results obtained with v1.0.0 must not be used.</p>",
+  "version": "v1.3.0",
+  "description": "<p>Extension of the iFogSim2 simulator that evaluates a criticality-aware offloading policy (<i>CriticalityAware</i>) for hospital e-health monitoring. Each Edge gateway forwards a critical tuple to the Fog node only when its own utilization over the last 100 ms reaches a threshold and the utilization advertised by the Fog node is below a second threshold; otherwise the tuple is processed locally.</p><p>The package contains the per-tuple forwarding implementation (fair processor sharing, exact completion times, unicast return of results, per-tuple latency, transmitted bytes and busy-time energy), the scenario with three policies (Edge-local, Always-Fog, CriticalityAware), the scripts of the experimental campaign (500 runs in five experiment sets, 10 seeds per configuration) and the per-run summary of results used in the revised manuscript submitted to <i>Sensors</i>.</p><p>Version v1.3.0 adds, without changing the code of v1.2.0, a multi-agent reinforcement learning environment (PettingZoo/Gymnasium through Py4J, one agent per patient) for mobile patients on the EUA Melbourne edge-fog-cloud topology, with link contention, background traffic, service migration (including pre-copy live migration), admission control of routine work and optional criticality labels from MIT-BIH Arrhythmia beat annotations; the EPyMARL integration (MAPPO, QMIX), the rule baselines and the scripts of the experiments of the manuscript submitted to <i>Future Internet</i>. Version v1.2.0 is the version used in the <i>Sensors</i> article (doi:10.3390/s26227284).</p><p>Version v1.2.0 (second revision of the manuscript) decides the criticality label of each sample at emission, so that the three policies label exactly the same samples; drains every run so that no tuple is excluded from the statistics; and measures latency, utilization, energy and traffic over the same interval. Version v1.1.1 added experiment E5 (sensitivity to the Fog threshold) to v1.1.0, the version that replaced v1.0.0. Version v1.0.0 contained two configuration errors (the baseline placement policy was created before the controller and placed no modules; the analysis module was installed on only one gateway). Results obtained with v1.0.0 must not be used.</p>",
   "creators": [
     {
       "name": "Torres Tandazo, Rommel",
@@ -28,7 +28,11 @@
     "Internet of Medical Things",
     "task offloading",
     "criticality-aware scheduling",
-    "iFogSim"
+    "iFogSim",
+    "multi-agent reinforcement learning",
+    "MAPPO",
+    "service migration",
+    "mobility"
   ],
   "related_identifiers": [
     {
@@ -38,6 +42,11 @@
     },
     {
       "identifier": "10.1016/j.jss.2022.111351",
+      "relation": "references",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.3390/s26227284",
       "relation": "references",
       "resource_type": "publication-article"
     }
