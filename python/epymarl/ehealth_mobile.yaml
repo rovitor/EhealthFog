@@ -24,6 +24,9 @@ env_args:
   migPriority: 0             # 1: critical traffic before migrations (low-priority migration queues)
   liveMigration: 0           # 1: pre-copy live migration (service keeps running on the old host)
   stopCopyFrac: 0.05         # fraction of the state sent in the stop-and-copy phase
+  routineCap: 0              # admission control of routine windows on the servers (0 = none)
+  routineCapPerKmips: 0.0    # >0: per-server limit max(1, floor(k * MIPS / 1000)), replaces routineCap
+  rejectRtt: 0               # 1: a refused routine window pays the round trip before running locally
   simTime: 10000
   warmup: 1000
   epoch: 50
