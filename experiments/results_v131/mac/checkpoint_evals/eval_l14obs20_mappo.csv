@@ -1,0 +1,4 @@
+checkpoint_step,episode_seeds,n_episodes,critical_mean_ms,deadline_miss_rate,normal_mean_ms,migrations,backhaul_MB,return_mean,return_std
+101400,2001-2004,4,14.5457,0.1435,26.8542,717.75,59.2181,-272.4361,2.8081
+151800,2001-2004,4,13.8756,0.1511,24.8978,512.0,66.8471,-263.6844,6.2491
+177000,2001-2004,4,13.6395,0.1607,22.2514,481.5,84.1003,-259.5707,8.7965

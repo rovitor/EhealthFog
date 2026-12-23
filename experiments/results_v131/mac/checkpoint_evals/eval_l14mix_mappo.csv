@@ -1,0 +1,4 @@
+checkpoint_step,episode_seeds,n_episodes,critical_mean_ms,deadline_miss_rate,normal_mean_ms,migrations,backhaul_MB,team_return_rw2_mean,team_return_rw2_std
+126600,2001-2004,4,12.5032,0.1269,22.6834,254.75,51.1783,-232.7359,6.257
+151800,2001-2004,4,10.198,0.0436,20.978,157.25,10.5923,-169.625,4.1417
+177000,2001-2004,4,9.9412,0.0346,20.8096,138.0,4.7929,-162.6306,2.8676

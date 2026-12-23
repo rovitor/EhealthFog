@@ -62,7 +62,7 @@ Labels are those of the LaTeX source.
 - `ma_efm_routine` = MA-EFM-R, `ma_edge_followme` = MA-EFM, `fogR_local` = FogR-L, `+cap` = admission limit, `ca_nomig` = CA fixed host,
   `ma_efm_routine_q` = MA-EFM-R on demand, `mappo_s1_177000` = MAPPO with 9 actions, `mappo_routine_277800` = MAPPO with 18 actions.
 - `eval_seeds_greedy.csv` had a repeated header line, removed here. `campaign_v1.csv` is the first campaign (fixed limit, 4 episodes).
-- `pilots/` and `eval_greedy_summary.csv` hold the checkpoint evaluations on seeds 2001-2004; pilots differ in reward and network settings.
+- `checkpoint_evals/` and `eval_greedy_summary.csv` hold the checkpoint evaluations on seeds 2001-2004; pilot runs differ in reward and network settings.
 - `scripts/tree_fidelity_4001.py`, `fig2_loop.py`, `fig5_tree_greedy.py` and `fig7_t.py` run from this folder. `eval_seeds_greedy.py`,
   `policy_analysis_greedy.py` and `run_tree_fidelity.sh` need the layout of `experiments/README.md` and the trained checkpoints.
 - `SHA256SUMS` covers every other file of this folder.
