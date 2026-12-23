@@ -1,5 +1,14 @@
 # Changelog of the E-Health extension
 
+## v1.3.2 (December 2026) - additional fresh-episode results
+
+No simulator or environment code changes with respect to v1.3.1.
+
+### Added
+- `experiments/results_v131/pc/fresh_extra/`: three more policies (CriticalityAware Edge follow-me with routine
+  offloading and the admission limit, host Edge follow-me, CriticalityAware Edge follow-me) on the fresh evaluation
+  episodes (seeds 3001-3010) of the seven scenarios, 210 episodes, with summary and scripts.
+
 ## v1.3.1 (December 2026) - results of the Future Internet manuscript
 
 No simulator or environment code changes with respect to v1.3.0.
