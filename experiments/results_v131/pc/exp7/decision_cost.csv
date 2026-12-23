@@ -1,0 +1,9 @@
+what,torch_threads,batch,n,median_us,p99_us,mean_us,median_us_per_agent,cpu,torch
+rule ma_efm_routine (Python lambda),-,1,200000,0.6,0.7,0.5568545,0.6,"Intel64 Family 6 Model 60 Stepping 3, GenuineIntel",2.16.0+cpu
+rule ma_efm_routine (numpy obs),-,1,200000,0.5,1.2,0.624004,0.5,"Intel64 Family 6 Model 60 Stepping 3, GenuineIntel",2.16.0+cpu
+MAPPO RNNAgent forward (ckpt 277800),1,1,20000,130.2,224.0,130.77604,130.2,"Intel64 Family 6 Model 60 Stepping 3, GenuineIntel",2.16.0+cpu
+MAPPO RNNAgent forward (ckpt 277800),1,50,5000,326.4,359.0200000000005,326.42788,6.528,"Intel64 Family 6 Model 60 Stepping 3, GenuineIntel",2.16.0+cpu
+MAPPO RNNAgent forward (ckpt 277800),4,1,20000,129.6,242.60099999999983,151.635965,129.6,"Intel64 Family 6 Model 60 Stepping 3, GenuineIntel",2.16.0+cpu
+MAPPO RNNAgent forward (ckpt 277800),4,50,5000,286.6,459.301,312.42447999999996,5.732,"Intel64 Family 6 Model 60 Stepping 3, GenuineIntel",2.16.0+cpu
+"RNNAgent size: input 70 (obs 20 + one-hot 50), hidden 128, actions 18",-,1,110482,,,,params=110482; MACs/forward/agent~109568,"Intel64 Family 6 Model 60 Stepping 3, GenuineIntel",2.16.0+cpu
+rule size,-,1,0,,,,"2 comparisons (o[11] <= 0.024, o[6] <= 0.519), 0 parameters","Intel64 Family 6 Model 60 Stepping 3, GenuineIntel",2.16.0+cpu

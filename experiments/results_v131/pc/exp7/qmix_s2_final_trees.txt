@@ -1,0 +1,64 @@
+s2_final: scenario main (no cap), checkpoint 200200, greedy argmax Q, seeds 2001-2010, 100000 decisions
+action a = target + 3*migration (target 0 device/1 host/2 Cloud; migration 0 keep/1 to current Edge/2 to its Fog)
+action distribution:
+  a=6 (target 0, migration 2): 0.6437
+  a=4 (target 1, migration 1): 0.3263
+  a=2 (target 2, migration 0): 0.0105
+  a=5 (target 2, migration 1): 0.0074
+  a=1 (target 1, migration 0): 0.0049
+  a=3 (target 0, migration 1): 0.0048
+  a=0 (target 0, migration 0): 0.0021
+  a=7 (target 1, migration 2): 0.0003
+  a=8 (target 2, migration 2): 0.0000
+===== target: balance 0: 0.6506, 1: 0.3315, 2: 0.0179
+depth 3: train acc (2001-2007) 0.7535, test acc (2008-2010) 0.7537; classes [np.int64(0), np.int64(1), np.int64(2)]
+importances: obs13 0.673, obs9 0.189, obs11 0.065, obs8 0.041, obs2 0.032
+|--- obs13 <= 0.4794
+|   |--- obs9 <= 0.0000
+|   |   |--- obs11 <= 0.0070
+|   |   |   |--- class: 0
+|   |   |--- obs11 >  0.0070
+|   |   |   |--- class: 0
+|   |--- obs9 >  0.0000
+|   |   |--- obs8 <= 0.5000
+|   |   |   |--- class: 1
+|   |   |--- obs8 >  0.5000
+|   |   |   |--- class: 1
+|--- obs13 >  0.4794
+|   |--- obs13 <= 5.5561
+|   |   |--- obs2 <= 0.7250
+|   |   |   |--- class: 0
+|   |   |--- obs2 >  0.7250
+|   |   |   |--- class: 0
+|   |--- obs13 >  5.5561
+|   |   |--- obs13 <= 6.4636
+|   |   |   |--- class: 2
+|   |   |--- obs13 >  6.4636
+|   |   |   |--- class: 2
+
+===== migration: balance 0: 0.0175, 1: 0.3385, 2: 0.6440
+depth 3: train acc (2001-2007) 0.7620, test acc (2008-2010) 0.7605; classes [np.int64(0), np.int64(1), np.int64(2)]
+importances: obs13 0.685, obs9 0.178, obs11 0.070, obs2 0.067
+|--- obs13 <= 0.4794
+|   |--- obs9 <= 0.0000
+|   |   |--- obs11 <= 0.0070
+|   |   |   |--- class: 2
+|   |   |--- obs11 >  0.0070
+|   |   |   |--- class: 1
+|   |--- obs9 >  0.0000
+|   |   |--- obs2 <= 0.9750
+|   |   |   |--- class: 1
+|   |   |--- obs2 >  0.9750
+|   |   |   |--- class: 2
+|--- obs13 >  0.4794
+|   |--- obs13 <= 5.5561
+|   |   |--- obs2 <= 0.7250
+|   |   |   |--- class: 2
+|   |   |--- obs2 >  0.7250
+|   |   |   |--- class: 2
+|   |--- obs13 >  5.5561
+|   |   |--- obs13 <= 6.4636
+|   |   |   |--- class: 0
+|   |   |--- obs13 >  6.4636
+|   |   |   |--- class: 0
+

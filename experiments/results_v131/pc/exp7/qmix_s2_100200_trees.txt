@@ -1,0 +1,63 @@
+s2_100200: scenario main (no cap), checkpoint 100200, greedy argmax Q, seeds 2001-2010, 100000 decisions
+action a = target + 3*migration (target 0 device/1 host/2 Cloud; migration 0 keep/1 to current Edge/2 to its Fog)
+action distribution:
+  a=6 (target 0, migration 2): 0.6166
+  a=4 (target 1, migration 1): 0.3108
+  a=7 (target 1, migration 2): 0.0414
+  a=0 (target 0, migration 0): 0.0189
+  a=1 (target 1, migration 0): 0.0101
+  a=5 (target 2, migration 1): 0.0013
+  a=2 (target 2, migration 0): 0.0007
+  a=3 (target 0, migration 1): 0.0002
+===== target: balance 0: 0.6358, 1: 0.3623, 2: 0.0020
+depth 3: train acc (2001-2007) 0.7900, test acc (2008-2010) 0.7973; classes [np.int64(0), np.int64(1), np.int64(2)]
+importances: obs13 0.618, obs2 0.282, obs11 0.084, obs15 0.016
+|--- obs13 <= 0.4793
+|   |--- obs2 <= 0.7250
+|   |   |--- obs11 <= 0.0070
+|   |   |   |--- class: 0
+|   |   |--- obs11 >  0.0070
+|   |   |   |--- class: 1
+|   |--- obs2 >  0.7250
+|   |   |--- obs2 <= 1.0250
+|   |   |   |--- class: 0
+|   |   |--- obs2 >  1.0250
+|   |   |   |--- class: 0
+|--- obs13 >  0.4793
+|   |--- obs2 <= 0.5250
+|   |   |--- obs15 <= 0.6775
+|   |   |   |--- class: 0
+|   |   |--- obs15 >  0.6775
+|   |   |   |--- class: 0
+|   |--- obs2 >  0.5250
+|   |   |--- obs2 <= 0.9250
+|   |   |   |--- class: 0
+|   |   |--- obs2 >  0.9250
+|   |   |   |--- class: 0
+
+===== migration: balance 0: 0.0297, 1: 0.3123, 2: 0.6580
+depth 3: train acc (2001-2007) 0.7567, test acc (2008-2010) 0.7651; classes [np.int64(0), np.int64(1), np.int64(2)]
+importances: obs13 0.582, obs2 0.301, obs11 0.096, obs15 0.022
+|--- obs13 <= 0.4835
+|   |--- obs2 <= 0.7250
+|   |   |--- obs11 <= 0.0070
+|   |   |   |--- class: 2
+|   |   |--- obs11 >  0.0070
+|   |   |   |--- class: 1
+|   |--- obs2 >  0.7250
+|   |   |--- obs2 <= 1.0750
+|   |   |   |--- class: 2
+|   |   |--- obs2 >  1.0750
+|   |   |   |--- class: 2
+|--- obs13 >  0.4835
+|   |--- obs2 <= 0.5250
+|   |   |--- obs15 <= 0.6775
+|   |   |   |--- class: 2
+|   |   |--- obs15 >  0.6775
+|   |   |   |--- class: 2
+|   |--- obs2 >  0.5250
+|   |   |--- obs2 <= 0.9250
+|   |   |   |--- class: 2
+|   |   |--- obs2 >  0.9250
+|   |   |   |--- class: 2
+

@@ -1,0 +1,60 @@
+s2_75200: scenario main (no cap), checkpoint 75200, greedy argmax Q, seeds 2001-2010, 100000 decisions
+action a = target + 3*migration (target 0 device/1 host/2 Cloud; migration 0 keep/1 to current Edge/2 to its Fog)
+action distribution:
+  a=6 (target 0, migration 2): 0.4901
+  a=4 (target 1, migration 1): 0.4424
+  a=1 (target 1, migration 0): 0.0360
+  a=7 (target 1, migration 2): 0.0294
+  a=0 (target 0, migration 0): 0.0022
+===== target: balance 0: 0.4923, 1: 0.5077
+depth 3: train acc (2001-2007) 0.7859, test acc (2008-2010) 0.7828; classes [np.int64(0), np.int64(1)]
+importances: obs13 0.831, obs2 0.136, obs11 0.034
+|--- obs13 <= 0.4668
+|   |--- obs2 <= 0.8250
+|   |   |--- obs13 <= 0.3910
+|   |   |   |--- class: 1
+|   |   |--- obs13 >  0.3910
+|   |   |   |--- class: 1
+|   |--- obs2 >  0.8250
+|   |   |--- obs2 <= 1.3250
+|   |   |   |--- class: 1
+|   |   |--- obs2 >  1.3250
+|   |   |   |--- class: 0
+|--- obs13 >  0.4668
+|   |--- obs2 <= 0.7250
+|   |   |--- obs11 <= 0.5775
+|   |   |   |--- class: 0
+|   |   |--- obs11 >  0.5775
+|   |   |   |--- class: 1
+|   |--- obs2 >  0.7250
+|   |   |--- obs11 <= 0.7875
+|   |   |   |--- class: 0
+|   |   |--- obs11 >  0.7875
+|   |   |   |--- class: 0
+
+===== migration: balance 0: 0.0382, 1: 0.4424, 2: 0.5195
+depth 3: train acc (2001-2007) 0.7413, test acc (2008-2010) 0.7417; classes [np.int64(0), np.int64(1), np.int64(2)]
+importances: obs13 0.775, obs2 0.160, obs6 0.038, obs11 0.027
+|--- obs13 <= 0.4794
+|   |--- obs2 <= 0.9750
+|   |   |--- obs6 <= 0.2300
+|   |   |   |--- class: 1
+|   |   |--- obs6 >  0.2300
+|   |   |   |--- class: 1
+|   |--- obs2 >  0.9750
+|   |   |--- obs2 <= 1.5250
+|   |   |   |--- class: 2
+|   |   |--- obs2 >  1.5250
+|   |   |   |--- class: 2
+|--- obs13 >  0.4794
+|   |--- obs2 <= 0.7250
+|   |   |--- obs11 <= 0.6180
+|   |   |   |--- class: 2
+|   |   |--- obs11 >  0.6180
+|   |   |   |--- class: 1
+|   |--- obs2 >  0.7250
+|   |   |--- obs2 <= 1.2250
+|   |   |   |--- class: 2
+|   |   |--- obs2 >  1.2250
+|   |   |   |--- class: 2
+

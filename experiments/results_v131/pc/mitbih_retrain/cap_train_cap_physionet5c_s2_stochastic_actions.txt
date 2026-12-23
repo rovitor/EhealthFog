@@ -1,0 +1,24 @@
+cap_physionet5c_s2: scenario physionet5c, checkpoint 277800, stochastic, seeds 2001-2010, 100000 decisions
+action a = target + 3*migration + 9*routine (target 0 device/1 host/2 Cloud; migration 0 keep/1 to current Edge/2 to its Fog; routine 0 device/1 host)
+action distribution:
+  a=15 (target 0, migration 2, routine 1): 0.7709
+  a= 9 (target 0, migration 0, routine 1): 0.2034
+  a=12 (target 0, migration 1, routine 1): 0.0094
+  a=16 (target 1, migration 2, routine 1): 0.0057
+  a=13 (target 1, migration 1, routine 1): 0.0033
+  a=10 (target 1, migration 0, routine 1): 0.0018
+  a= 1 (target 1, migration 0, routine 0): 0.0016
+  a= 7 (target 1, migration 2, routine 0): 0.0013
+  a= 4 (target 1, migration 1, routine 0): 0.0008
+  a= 0 (target 0, migration 0, routine 0): 0.0004
+  a= 3 (target 0, migration 1, routine 0): 0.0003
+  a= 6 (target 0, migration 2, routine 0): 0.0002
+  a= 5 (target 2, migration 1, routine 0): 0.0002
+  a=14 (target 2, migration 1, routine 1): 0.0002
+  a= 2 (target 2, migration 0, routine 0): 0.0001
+  a=17 (target 2, migration 2, routine 1): 0.0001
+  a= 8 (target 2, migration 2, routine 0): 0.0001
+  a=11 (target 2, migration 0, routine 1): 0.0001
+target: 0: 0.9847, 1: 0.0145, 2: 0.0008
+migration: 0: 0.2075, 1: 0.0141, 2: 0.7784
+routine: 0: 0.0051, 1: 0.9949

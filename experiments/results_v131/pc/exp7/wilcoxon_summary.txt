@@ -1,0 +1,89 @@
+Paired Wilcoxon (two-sided, pairs = seeds), Holm per (scenario, A, metric); source campaign_v3.csv
+episodes with status timeout (saturated, no metrics): 24; pairs with a timeout are excluded (column n_timeout_excluded)
+  bg0 ma_efm_routine: 3 timeouts
+  bg0.8 ma_efm_routine: 3 timeouts
+  dev2700 ma_efm_routine: 3 timeouts
+  fastmob ma_efm_routine: 2 timeouts
+  main ma_efm_routine: 3 timeouts
+  physionet5c ma_efm_routine: 3 timeouts
+  weakedge ma_efm_routine: 7 timeouts
+
+== bg0: ma_efm_routine+cap vs others (n=10; pairs excluded by timeouts: 12)
+  return: A better and significant (p_holm<0.05) vs 14/14; A worse and significant vs 0; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_p99_ms: A better and significant (p_holm<0.05) vs 14/14; A worse and significant vs 0; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  deadline_miss_meas: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 0; not significant vs ma_efm_routine
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_mean_meas_ms: A better and significant (p_holm<0.05) vs 14/14; A worse and significant vs 0; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+
+== bg0.8: ma_efm_routine+cap vs others (n=10; pairs excluded by timeouts: 12)
+  return: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 0; not significant vs ma_efm_routine
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_p99_ms: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 1; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  deadline_miss_meas: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 1; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_mean_meas_ms: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 1; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+
+== dev2700: ma_efm_routine+cap vs others (n=10; pairs excluded by timeouts: 12)
+  return: A better and significant (p_holm<0.05) vs 14/14; A worse and significant vs 0; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_p99_ms: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 1; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  deadline_miss_meas: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 1; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_mean_meas_ms: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 1; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+
+== fastmob: ma_efm_routine+cap vs others (n=10; pairs excluded by timeouts: 8)
+  return: A better and significant (p_holm<0.05) vs 14/14; A worse and significant vs 0; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_p99_ms: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 1; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  deadline_miss_meas: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 1; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_mean_meas_ms: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 1; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+
+== main: ma_efm_routine+cap vs others (n=10; pairs excluded by timeouts: 12)
+  return: A better and significant (p_holm<0.05) vs 14/14; A worse and significant vs 0; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_p99_ms: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 0; not significant vs ma_efm_routine
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  deadline_miss_meas: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 1; not significant vs none
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_mean_meas_ms: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 0; not significant vs ma_efm_routine
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+
+== physionet5c: ma_efm_routine+cap vs others (n=10; pairs excluded by timeouts: 12)
+  return: A better and significant (p_holm<0.05) vs 12/14; A worse and significant vs 0; not significant vs ca_followme, host_followme
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_p99_ms: A better and significant (p_holm<0.05) vs 3/14; A worse and significant vs 2; not significant vs ca_fogfollowme, ca_nomig, cloud, fogR_efm+cap, greedy_followme, host_fogfollowme, ma_edge_followme, ma_efm_routine, ma_efm_routine_q+cap
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  deadline_miss_meas: A better and significant (p_holm<0.05) vs 12/14; A worse and significant vs 0; not significant vs ma_edge_followme, ma_efm_routine
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_mean_meas_ms: A better and significant (p_holm<0.05) vs 4/14; A worse and significant vs 0; not significant vs ca_fogfollowme, ca_followme, ca_nomig, fogR_efm+cap, greedy_followme, host_fogfollowme, host_followme, ma_edge_followme, ma_efm_routine, ma_efm_routine_q+cap
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+
+== weakedge: ma_efm_routine+cap vs others (n=10; pairs excluded by timeouts: 28)
+  return: A better and significant (p_holm<0.05) vs 11/14; A worse and significant vs 1; not significant vs ma_edge_followme, ma_efm_routine
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_p99_ms: A better and significant (p_holm<0.05) vs 2/14; A worse and significant vs 0; not significant vs ca_fogfollowme, ca_followme, ca_nomig, fogR_efm+cap, fogR_local+cap, greedy_followme, host_fogfollowme, host_followme, local, ma_edge_followme, ma_efm_routine, ma_efm_routine_q+cap
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  deadline_miss_meas: A better and significant (p_holm<0.05) vs 8/14; A worse and significant vs 0; not significant vs ca_fogfollowme, fogR_efm+cap, fogR_local+cap, host_fogfollowme, ma_edge_followme, ma_efm_routine
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_mean_meas_ms: A better and significant (p_holm<0.05) vs 2/14; A worse and significant vs 1; not significant vs ca_fogfollowme, ca_followme, ca_nomig, fogR_efm+cap, greedy_followme, host_fogfollowme, host_followme, local, ma_edge_followme, ma_efm_routine, ma_efm_routine_q+cap
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+
+== weakedge: fogR_local+cap vs others (n=10; pairs excluded by timeouts: 28)
+  return: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 0; not significant vs ma_efm_routine
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_p99_ms: A better and significant (p_holm<0.05) vs 10/14; A worse and significant vs 0; not significant vs fogR_efm+cap, ma_edge_followme, ma_efm_routine, ma_efm_routine+cap
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  deadline_miss_meas: A better and significant (p_holm<0.05) vs 12/14; A worse and significant vs 0; not significant vs ma_edge_followme, ma_efm_routine
+    min p_holm achievable with n=10: 0.0020 (before Holm)
+  critical_mean_meas_ms: A better and significant (p_holm<0.05) vs 13/14; A worse and significant vs 0; not significant vs ma_efm_routine
+    min p_holm achievable with n=10: 0.0020 (before Holm)

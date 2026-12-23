@@ -1,0 +1,12 @@
+seed,decisions,paired_diff,first_diff_step,obs_identical,replay_check_s4,replay_check_s5,replayed_diff_on_s5_obs,replayed_diff_on_s4_obs,s4_vs_rule,s5_vs_rule
+2001,10000,0,-1.0,True,0,0,0,0,0,0
+2002,10000,0,-1.0,True,0,0,0,0,0,0
+2003,10000,0,-1.0,True,0,0,0,0,0,0
+2004,10000,0,-1.0,True,0,0,0,0,0,0
+2005,10000,0,-1.0,True,0,0,0,0,0,0
+2006,10000,0,-1.0,True,0,0,0,0,0,0
+2007,10000,3,50.0,False,0,0,3,3,3,6
+2008,10000,0,-1.0,True,0,0,0,0,0,0
+2009,10000,0,-1.0,True,0,0,0,0,0,0
+2010,10000,4,59.0,False,0,0,4,3,3,7
+all,100000,7,,,0,0,7,6,6,13
