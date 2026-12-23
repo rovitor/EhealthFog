@@ -1,7 +1,7 @@
 # Windows PC results behind the Future Internet manuscript (v1.3.1)
 
 Per-episode results produced on the Windows PC (Intel i7-4770, Java 21, Python 3.13.17). Same simulator as release
-v1.3.0; evaluation seeds 2001-2010. Table and section labels are those of the LaTeX source, as in `../mac/README.md`.
+v1.3.0; evaluation seeds 2001-2010 (`fresh_extra/`: 3001-3010). Table and section labels are those of the LaTeX source, as in `../mac/README.md`.
 
 **SciPy version of the Wilcoxon tests: 1.18.1** (with NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, PyTorch 2.16.0+cpu).
 SciPy was installed on 16 Dec 2026, before the tests of 17 Dec 2026, and the environment still has that version.
@@ -28,6 +28,7 @@ recomputed from the per-episode files and came out byte-identical.
 | tab:seeds | seed 4 against seed 5, decision by decision | `seed4/compare_seed5.csv`, `.txt` | `seed4/compare_seed5.py` |
 | rule thresholds | tree thresholds (0.519, 0.024) against the simplified rule (D/2, no migration running) | `thresholds/thresholds.csv`, `thresholds_summary.csv` | `thresholds/thresholds.py`, `summarize.py` |
 | tab:main, tab:physionet, tab:ablation, tab:fresh, tab:deadline, tab:mob1 | review campaign | `../../windows/results/review/*.csv` (not copied here) | W `review/campaign_review.py` |
+| tab:fresh | three extra policies (`host_followme`, `ca_followme`, `ca_followme_R+cap`) on seeds 3001-3010, 7 scenarios, 210 episodes; summary next to MA-EFM-R and FogR-L of `fresh.csv` | `fresh_extra/fresh_extra.csv`, `fresh_extra/fresh_extra_summary.csv`, `.md` | `fresh_extra/run_fresh_extra.ps1` (calls W `review/campaign_review.py`), `fresh_extra/summary.py` |
 
 "W" = `experiments/windows/win/`: those scripts were already in the repository and are not copied here.
 
@@ -49,7 +50,8 @@ same scenario and seed, and checks them against the simulator counters of the re
 - The checkpoints of seeds 4 and 5 are in `experiments/review/checkpoints/`; here is only the `config.json`
   that `load_agent` reads, written by hand from the run settings (not the original Sacred file).
 - `routine_unfinished.py` and `thresholds/summarize.py` run from here. The other scripts are as they were run and need the
-  layout of `experiments/README.md`, with `seed4/`, `seed5/` and `thresholds/` under `results/win/review/`. All locate
+  layout of `experiments/README.md`, with `seed4/`, `seed5/`, `thresholds/` and
+  `fresh_extra/` under `results/win/review/` (the `fresh_extra` scripts write to and read from `results/review/`). All locate
   the project from their own position; the `.ps1` launchers add the default JDK and Git folders to PATH.
 
 ## Not included
