@@ -37,7 +37,7 @@ Labels are those of the LaTeX source.
 | tab:mob1 | all | `review/` | `../../windows/results/review/mob1.csv` |  |
 | sec:conservation | 1540 episodes | `review/` | `../../windows/results/review/logs.csv` | also ablation.csv, fresh.csv, mob1.csv |
 | sec:conservation | MA-EFM-R no limit, 4.1% routine windows unfinished | to be added (PC) |  | source file to be identified on the PC |
-| sec:admission | fixed limit of five windows, weakedge (-198) | here | `campaign_v1.csv` | 4 episodes (2001-2004), whereas -177 is over 10; the scaled limit gives -163.2 on the same 4 |
+| sec:admission | fixed limit of five windows, weakedge (-198) | here | `campaign_v1.csv` | 4 episodes (2001-2004), whereas -177 is over 10; the scaled limit gives -170.6 on the same 4 |
 | sec:admission | no limit, all scenarios with the 900 s limit | to be added (PC) | `results/exp7/campaign_v3.csv` |  |
 | Weak edge servers | offloading restricted to host utilization < 0.3 (-172.6, -139, -203) | not available yet |  | not found on the Mac and no script found; look on the PC |
 | Statistical significance | Wilcoxon-Holm | to be added (PC) | `results/exp7/wilcoxon.csv` | also wilcoxon_summary.txt, campaign_v3.csv and the SciPy version |
