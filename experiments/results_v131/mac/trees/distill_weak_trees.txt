@@ -1,0 +1,36 @@
+===== routine (0 device, 1 host)
+class balance weakedge train: 1: 1.0000
+class balance weakedge test: 1: 1.0000
+class balance main: 1: 1.0000
+--- depth 2: train acc 1.0000, test acc (weakedge 2008-2010) 1.0000, main acc 1.0000
+importances: 
+|--- class: 0
+
+--- depth 3: train acc 1.0000, test acc (weakedge 2008-2010) 1.0000, main acc 1.0000
+importances: 
+|--- class: 0
+
+--- depth 4: train acc 1.0000, test acc (weakedge 2008-2010) 1.0000, main acc 1.0000
+importances: 
+|--- class: 0
+
+===== target (0 device, 1 host, 2 Cloud)
+class balance weakedge train: 0: 1.0000
+class balance weakedge test: 0: 1.0000
+class balance main: 0: 1.0000
+--- depth 2: train acc 1.0000, test acc (weakedge 2008-2010) 1.0000, main acc 1.0000
+importances: 
+|--- class: 0
+
+--- depth 3: train acc 1.0000, test acc (weakedge 2008-2010) 1.0000, main acc 1.0000
+importances: 
+|--- class: 0
+
+--- depth 4: train acc 1.0000, test acc (weakedge 2008-2010) 1.0000, main acc 1.0000
+importances: 
+|--- class: 0
+
+===== migration (0 keep, 1 to cur Edge, 2 to its Fog)
+class balance weakedge train: 2: 1.0000
+class balance weakedge test: 2: 1.0000
+class balance main: 2: 1.0000

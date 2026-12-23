@@ -1,0 +1,10 @@
+cap_main_s1: scenario main, checkpoint 277800, greedy, seeds 2001-2010, 100000 decisions
+action a = target + 3*migration + 9*routine (target 0 device/1 host/2 Cloud; migration 0 keep/1 to current Edge/2 to its Fog; routine 0 device/1 host)
+action distribution:
+  a=15 (target 0, migration 2, routine 1): 1.0000
+===== routine: balance 1: 1.0000
+  (one class only: no tree)
+===== target: balance 0: 1.0000
+  (one class only: no tree)
+===== migration: balance 2: 1.0000
+  (one class only: no tree)

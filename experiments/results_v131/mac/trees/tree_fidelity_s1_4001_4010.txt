@@ -1,0 +1,37 @@
+decisions 50000 50000
+fit target {1: 0.76152, 0: 0.23848} migration {1: 1.0} always-host 76.152% rule vs network 99.152%
+held-out target {1: 0.79114, 0: 0.20886} migration {1: 1.0} always-host 79.114% rule vs network 99.110%
+rule vs network per held-out seed ['99.130%', '99.000%', '99.000%', '99.360%', '99.060%']
+depth 2: fit 99.152% held-out 99.110% tree vs rule held-out 100.000%
+|--- obs11 <= 0.014000
+|   |--- obs7 <= 0.500000
+|   |   |--- weights: [607.000000, 13.000000] class: device
+|   |--- obs7 >  0.500000
+|   |   |--- weights: [266.000000, 37918.000000] class: host
+|--- obs11 >  0.014000
+|   |--- obs11 <= 0.061000
+|   |   |--- weights: [428.000000, 120.000000] class: device
+|   |--- obs11 >  0.061000
+|   |   |--- weights: [10623.000000, 25.000000] class: device
+
+  node 0 obs11 <= np.float64(0.014000000432133675)
+  node 1 obs7 <= np.float64(0.5)
+  node 4 obs11 <= np.float64(0.061000000685453415)
+root is o11: True
+depth 3: fit 99.152% held-out 99.110% tree vs rule held-out 100.000%
+depth 5: fit 99.268% held-out 99.164% tree vs rule held-out 99.614%
+(a) (o7>0.5) == (o6<0.5): 100.000% | when o11==0: 100.000%
+(b) (o11==0) == (o11<=thr): 100.000% differing 0
+(c) o7==0: 1082 2.164% | of these o6<0.5: 0 0.000%
+obs6         False  True 
+obs11 obs7               
+False False    536      0
+      True       0   9250
+True  False    546      0
+      True       0  39668
+o6 quantiles, o7==1: [0.13, 0.13, 0.13, 0.13] o7==0: [0.53, 0.53, 0.605305, 1.20377]
+              size      mean
+False False    536  0.000000
+      True    9250  0.015784
+True  False    546  0.038462
+      True   39668  0.992992

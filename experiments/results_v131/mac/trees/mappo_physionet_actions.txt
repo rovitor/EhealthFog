@@ -1,0 +1,7 @@
+mappo_s1_177000: results/pilot_l14mix_mappo checkpoint 177000, n_targets 3, n_normal 1, cap False, 100000 greedy decisions; a = target + 3*migration
+  a= 4 (target 1, migration 1): 0.7356
+  a= 3 (target 0, migration 1): 0.2644
+cap_main_s1+cap: results/pilot_cap_main_s1 checkpoint 277800, n_targets 3, n_normal 2, cap True, 100000 greedy decisions; a = target + 3*migration + 9*routine
+  a=15 (target 0, migration 2, routine 1): 1.0000
+cap_weakedge_s1+cap: results/pilot_cap_weakedge_s1 checkpoint 277800, n_targets 3, n_normal 2, cap True, 100000 greedy decisions; a = target + 3*migration + 9*routine
+  a=15 (target 0, migration 2, routine 1): 1.0000
