@@ -1,5 +1,20 @@
 # Changelog of the E-Health extension
 
+## v1.3.1 (December 2026) - results of the Future Internet manuscript
+
+No simulator or environment code changes with respect to v1.3.0.
+
+### Added
+- `experiments/windows/results/review/` and the review-campaign scripts: ablations, fresh evaluation episodes
+  (seeds 3001-3010), per-window deadline and tail metrics, window conservation and mobility without time
+  compression (1540 episodes).
+- `experiments/results_v131/`: per-episode results and analysis scripts behind every table and figure of the
+  manuscript, collected from the three machines used (`mac/`, `pc/`, `cloud/`), each with a README that maps
+  manuscript items to files and a SHA256SUMS file. Includes the edge-capacity sweep, the statistical tests, the
+  scalability and QMIX runs, the MIT-BIH runs, the tree-fidelity data and the check that the simplified form of
+  the distilled rule gives identical results.
+- `experiments/review/checkpoints/`: greedy-evaluated MAPPO checkpoints of seeds 4 and 5 (9 actions, step 277800).
+
 ## v1.3.0 (December 2026) - multi-agent RL environment (Future Internet manuscript)
 
 The Sensors code of v1.2.0 is unchanged; everything below is new code in new files.

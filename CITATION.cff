@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "EhealthFog: criticality-aware task offloading and multi-agent reinforcement learning for e-health monitoring in iFogSim2"
-version: v1.3.0
-date-released: 2026-12-18
+version: v1.3.1
+date-released: 2026-12-23
 license: MIT
 repository-code: "https://github.com/rovitor/EhealthFog"
 authors:
