@@ -18,6 +18,14 @@ authors:
     given-names: "Nancy"
     affiliation: "Universidad Técnica de Machala"
     orcid: "https://orcid.org/0000-0002-5583-4278"
+  - family-names: "Sandoval"
+    given-names: "Francisco"
+    affiliation: "Universidad Técnica Particular de Loja"
+    orcid: "https://orcid.org/0000-0001-5167-0256"
+  - family-names: "González"
+    given-names: "Edgar"
+    affiliation: "Universidad Tecnológica Israel"
+    orcid: "https://orcid.org/0000-0003-3485-8649"
 references:
   - type: article
     title: "Reducing Latency in Critical E-Health Scenarios: A Priority-Based Task Offloading Heuristic for Edge-Fog Computing"
